@@ -784,53 +784,59 @@ Os valores devem ser definidos depois de entrevistas com oficinas, considerando 
 
 ### Forças
 
-- Foco específico no segmento de oficinas de motocicletas.
-- Portal do cliente já estruturado com acesso por CPF/CNPJ.
-- Separação entre histórico de atendimento e histórico técnico de serviços.
-- Registro de clientes, veículos, serviços, peças e ordens de serviço.
-- Geração de PDFs profissionais para compartilhar ou imprimir.
-- Dados técnicos úteis para manutenção: quilometragem, datas, peças e observações.
-- Base preparada para manutenção preventiva, agendas e notificações.
-- Aprovação de orçamentos pelo portal.
-- Histórico de status e logs para aumentar rastreabilidade.
-- Arquitetura inicial simples, com baixo custo de operação e possibilidade de evolução.
+- Posicionamento vertical claro: uma solução criada especificamente para oficinas de motocicletas.
+- Proposta de valor fácil de comunicar: organizar a operação da oficina e manter o cliente conectado à manutenção da moto.
+- Produto com utilidade para a oficina e para o motociclista, criando valor nos dois lados da relação comercial.
+- Portal do cliente que amplia a transparência e diferencia a oficina no atendimento.
+- Histórico digital da motocicleta que pode acompanhar o cliente durante toda a vida útil do veículo.
+- Integração do fluxo comercial e operacional: cliente, moto, orçamento, OS, serviços, peças, pagamento e pós-venda.
+- Aprovação digital de orçamentos, reduzindo atrito e acelerando a autorização do serviço.
+- Relatórios e PDFs que ajudam a oficina a demonstrar profissionalismo e valor entregue.
+- Base para relacionamento recorrente por revisões, lembretes e manutenção preventiva.
+- Possibilidade de monetização por assinatura, planos, implantação, suporte e serviços adicionais.
+- Operação inicial enxuta, com potencial de atender oficinas pequenas, redes e frotas.
 
 ### Fraquezas
 
-- A autenticação do portal ainda utiliza somente CPF/CNPJ, sem senha ou segundo fator.
-- O sistema ainda depende de configuração manual do ambiente e do banco.
-- O código mantém arquivos PHP legados junto da aplicação Flask.
-- O servidor atual é de desenvolvimento e não está pronto, sozinho, para produção em escala.
-- As integrações de WhatsApp, aplicativo móvel e automações multicanal ainda precisam ser consolidadas.
-- O PDF completo ainda não detalha cada pagamento individual.
-- A experiência depende da oficina alimentar corretamente datas, quilometragem, serviços e peças.
-- Ainda não há evidência documentada de métricas de produto, cobrança recorrente, multiempresa ou isolamento entre tenants.
-- A plataforma precisa evoluir em permissões, testes automatizados, observabilidade e implantação.
+- Marca ainda em fase de construção e com pouco reconhecimento fora do ambiente inicial.
+- Processo comercial, canais de vendas e estratégia de aquisição de oficinas ainda precisam ser estruturados.
+- Modelo de preços e disposição a pagar ainda dependem de entrevistas, pilotos e validação em campo.
+- Ausência inicial de uma base ampla de clientes pagantes e de cases comerciais publicados.
+- Equipe e capacidade de suporte podem ser limitadas durante a fase de expansão.
+- A adoção exige mudança de hábito em oficinas acostumadas a papel, planilhas e mensagens dispersas.
+- O valor percebido depende de a oficina manter os dados dos atendimentos atualizados.
+- O negócio começa concentrado em um nicho específico, o que reduz o mercado inicial endereçável.
+- Parcerias comerciais e canais de distribuição ainda precisam ser desenvolvidos.
+- Indicadores de negócio, como churn, CAC, LTV, conversão e retenção, ainda precisam ser medidos de forma contínua.
 
 ### Oportunidades
 
-- Digitalização de oficinas pequenas e médias que ainda usam papel ou planilhas.
-- Crescimento do mercado de motocicletas e da necessidade de manutenção recorrente.
-- Aumento da procura por transparência sobre peças e serviços realizados.
-- Lembretes automáticos de troca de óleo, revisão, pneus, freios e manutenção por quilometragem.
-- Recuperação de clientes inativos por campanhas segmentadas.
-- Integração oficial com WhatsApp Business para avisos, orçamento e pós-venda.
-- Aplicativo com carteira digital de manutenção da motocicleta.
-- Parcerias com lojas de peças, seguradoras, clubes de motociclistas e concessionárias.
-- Relatórios para demonstrar valor do serviço e melhorar a revenda da motocicleta.
-- Expansão futura para frotas de entregadores, locadoras e empresas com motos próprias.
+- Digitalização de milhares de oficinas pequenas e médias que ainda operam com papel, planilhas ou conversas isoladas.
+- Crescimento da frota de motocicletas e da demanda por manutenção frequente e previsível.
+- Mercado pouco atendido por soluções verticais que entendam a rotina específica de motos.
+- Venda de módulos adicionais para manutenção preventiva, campanhas, relatórios, pagamentos e comunicação.
+- Recuperação de clientes inativos por lembretes e campanhas de revisão, criando receita para a oficina e para a plataforma.
+- Integração comercial com WhatsApp Business, e-mail, Telegram e outros canais de relacionamento.
+- Aplicativo ou carteira digital de manutenção como produto premium ou white-label.
+- Parcerias com lojas de peças, distribuidores, seguradoras, clubes de motociclistas e concessionárias.
+- Programas para redes de oficinas e franquias que precisam padronizar atendimento e histórico.
+- Expansão para frotas de entregadores, locadoras, empresas de logística e negócios com motos próprias.
+- Uso de indicadores agregados para ajudar oficinas a melhorar produtividade, recorrência e ticket médio.
+- Expansão regional por representantes, associações do setor e parceiros de implantação.
 
 ### Ameaças
 
-- Concorrência de ERPs generalistas, sistemas de oficinas e planilhas já adotadas.
-- Custo e regras da API oficial do WhatsApp.
-- Dependência de provedores externos, como WhatsApp, Telegram, e-mail e hospedagem.
-- Riscos de vazamento de CPF, telefone, endereço, histórico e informações financeiras.
-- Exigências da LGPD e necessidade de consentimento para mensagens de marketing.
-- Baixa adesão de oficinas que não atualizam os dados no sistema.
-- Resistência de clientes a acessar um novo portal ou instalar um aplicativo.
-- Instabilidade, bloqueio ou mudança de preços de plataformas de comunicação.
-- Falta de diferenciação caso o produto seja apresentado somente como um cadastro de OS.
+- Concorrência de ERPs generalistas, sistemas especializados, aplicativos baratos e soluções desenvolvidas pelas próprias redes.
+- Resistência de oficinas que já investiram tempo e dinheiro em ferramentas concorrentes.
+- Sensibilidade a preço em oficinas pequenas e dificuldade de demonstrar retorno logo no início da contratação.
+- Baixa adesão de equipes que não incorporarem o registro digital à rotina diária.
+- Dificuldade de alcançar o decisor em um mercado fragmentado e com vendas muito baseadas em indicação.
+- Mudanças no comportamento do consumidor, que pode preferir resolver tudo por telefone ou WhatsApp.
+- Aumento do custo ou alteração das regras comerciais de canais de comunicação utilizados no relacionamento.
+- Entrada de grandes plataformas automotivas no segmento de motocicletas.
+- Concentração de clientes em poucos grupos ou redes, aumentando o poder de negociação desses compradores.
+- Cenários econômicos adversos que reduzam investimentos das oficinas em software e marketing.
+- Falta de diferenciação caso a comunicação comercial apresente o produto apenas como um cadastro de ordens de serviço.
 
 ## Conclusões estratégicas
 

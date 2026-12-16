@@ -1,0 +1,71 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    <div class="content admin-home">
+      <section class="admin-home-head">
+        <div>
+          <span class="admin-eyebrow">Central de operação</span>
+          <h1>Bom trabalho, {{ session.get('nome', 'equipe') }}.</h1>
+          <p>Acompanhe o que precisa de atenção e continue de onde parou.</p>
+        </div>
+        <div class="admin-home-actions">
+          <a class="btn-ghost" href="{{ url_for('clientes') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-users"/></svg>Buscar cliente</a>
+          <a class="btn" href="{{ url_for('ordem_servico_nova') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-plus"/></svg>Nova OS</a>
+        </div>
+      </section>
+
+      <section class="admin-quick-actions" aria-label="Ações rápidas">
+        <a href="{{ url_for('ordem_servico') }}"><span class="quick-action-icon"><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg></span><span><strong>Ordens de serviço</strong><small>{{ os_abertas }} em aberto</small></span><svg class="ic ic-sm quick-action-arrow"><use href="{{ sprite }}#i-chevron-right"/></svg></a>
+        <a href="{{ url_for('clientes') }}"><span class="quick-action-icon blue"><svg class="ic"><use href="{{ sprite }}#i-users"/></svg></span><span><strong>Clientes</strong><small>{{ n_cli }} cadastrados</small></span><svg class="ic ic-sm quick-action-arrow"><use href="{{ sprite }}#i-chevron-right"/></svg></a>
+        <a href="{{ url_for('relatorios') }}"><span class="quick-action-icon green"><svg class="ic"><use href="{{ sprite }}#i-chart"/></svg></span><span><strong>Relatórios</strong><small>Visão da oficina</small></span><svg class="ic ic-sm quick-action-arrow"><use href="{{ sprite }}#i-chevron-right"/></svg></a>
+      </section>
+
+      <section class="admin-stat-grid" aria-label="Resumo da operação">
+        <a class="admin-stat-card is-highlight" href="{{ url_for('ordem_servico') }}"><span class="admin-stat-icon"><svg class="ic"><use href="{{ sprite }}#i-bell"/></svg></span><span><small>Aguardando ação</small><strong>{{ os_atencao }}</strong><em>ver pendências</em></span></a>
+        <a class="admin-stat-card" href="{{ url_for('ordem_servico') }}?status=5"><span class="admin-stat-icon blue"><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg></span><span><small>Em execução</small><strong>{{ os_execucao }}</strong><em>em andamento</em></span></a>
+        <a class="admin-stat-card" href="{{ url_for('ordem_servico') }}"><span class="admin-stat-icon green"><svg class="ic"><use href="{{ sprite }}#i-check"/></svg></span><span><small>Ordens em aberto</small><strong>{{ os_abertas }}</strong><em>acompanhar fluxo</em></span></a>
+        <a class="admin-stat-card" href="{{ url_for('usuarios') }}"><span class="admin-stat-icon purple"><svg class="ic"><use href="{{ sprite }}#i-user"/></svg></span><span><small>Equipe ativa</small><strong>{{ n_usr }}</strong><em>usuários</em></span></a>
+      </section>
+
+      <div class="admin-home-grid">
+        <section class="panel admin-focus-panel">
+          <div class="admin-panel-heading"><div><span class="admin-panel-kicker">Prioridade</span><h2>Precisa da sua atenção</h2><p>Ordens paradas ou aguardando uma decisão.</p></div><a class="panel-link" href="{{ url_for('ordem_servico') }}">Ver todas</a></div>
+          <div class="admin-focus-list">
+            {% for o in atencao %}
+            <a class="admin-focus-item" href="{{ url_for('ordem_servico_detalhe', oid=o.idOrdemServico) }}">
+              <span class="focus-status" style="--status-color: {{ o.status_cor or '#D90429' }}"></span>
+              <span class="focus-main"><strong>{{ o.cliente }}</strong><small>{{ o.numeroOS }}{% if o.modelo %} · {{ o.modelo }}{% endif %}{% if o.placa %} · {{ o.placa }}{% endif %}</small></span>
+              <span class="focus-side"><b>{{ o.status|portal_status }}</b><small>{{ o.dataAbertura|dmy }}</small></span>
+              <svg class="ic ic-sm"><use href="{{ sprite }}#i-chevron-right"/></svg>
+            </a>
+            {% else %}
+            <div class="admin-empty"><span class="admin-empty-icon"><svg class="ic"><use href="{{ sprite }}#i-check"/></svg></span><strong>Tudo em dia</strong><p>Nenhuma ordem requer atenção agora.</p></div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="panel admin-status-panel">
+          <div class="admin-panel-heading"><div><span class="admin-panel-kicker">Fluxo da oficina</span><h2>Por status</h2></div><a class="panel-link" href="{{ url_for('ordem_servico') }}">Abrir OS</a></div>
+          <div class="admin-status-list">
+            {% for item in status_counts %}
+            <a href="{{ url_for('ordem_servico') }}?status={{ item.idStatus }}"><span class="status-dot" style="background:{{ item.cor or '#94a3b8' }}"></span><span>{{ item.descricao|portal_status }}</span><strong>{{ item.total }}</strong><svg class="ic ic-xs"><use href="{{ sprite }}#i-chevron-right"/></svg></a>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+
+      <section class="panel admin-recent-panel">
+        <div class="admin-panel-heading"><div><span class="admin-panel-kicker">Movimentação</span><h2>Ordens recentes</h2><p>Últimos registros criados na oficina.</p></div><a class="panel-link" href="{{ url_for('ordem_servico') }}">Abrir lista completa</a></div>
+        <div class="admin-recent-list">
+          {% for o in ultimas %}
+          <a class="admin-recent-item" href="{{ url_for('ordem_servico_detalhe', oid=o.idOrdemServico) }}"><span class="recent-id">{{ o.numeroOS }}</span><span class="recent-client"><strong>{{ o.cliente }}</strong><small>{{ o.modelo or 'Motocicleta' }}{% if o.placa %} · {{ o.placa }}{% endif %}</small></span><span class="os-status" style="--status-color: {{ o.status_cor or '#6b7280' }}">{{ o.status|portal_status }}</span><strong class="recent-total">{{ o.valorTotal|brl }}</strong><svg class="ic ic-sm"><use href="{{ sprite }}#i-chevron-right"/></svg></a>
+          {% else %}<div class="admin-empty"><p>Nenhuma ordem encontrada.</p></div>{% endfor %}
+        </div>
+      </section>
+    </div>
+    {% include 'footer_vw.html' %}
+  </div>
+</div>

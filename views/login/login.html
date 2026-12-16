@@ -1,0 +1,63 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+{% set logo = url_for('static', filename='img/logo-motoos.png') %}
+<div class="login-wrap">
+  <!-- Painel esquerdo (igual à imagem) -->
+  <div class="hero">
+    <div class="hero-top">
+      <img class="hero-logo" src="{{ logo }}" alt="Conect Oficina">
+      <div class="brand-logo">Conect<span>Oficina</span></div>
+      <div class="brand-sub">GESTÃO DE ORDENS DE SERVIÇO</div>
+      <div class="brand-bar"></div>
+      <p class="lead">Sua oficina mais organizada,<br>do <b>atendimento à entrega.</b></p>
+      <ul>
+        <li><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg>Ordens de serviço</li>
+        <li><svg class="ic"><use href="{{ sprite }}#i-users"/></svg>Clientes</li>
+        <li><svg class="ic"><use href="{{ sprite }}#i-box"/></svg>Estoque</li>
+        <li><svg class="ic"><use href="{{ sprite }}#i-chart"/></svg>Relatórios</li>
+      </ul>
+    </div>
+    <div class="hero-bike-motion">
+      <img class="hero-bike" src="{{ url_for('static', filename='img/moto-sozinha.png') }}" alt="Motocicleta esportiva">
+    </div>
+    <div class="hero-foot">Mais controle.<br>Mais resultados.</div>
+  </div>
+
+  <!-- Card de login (igual à imagem) -->
+  <div class="login-side">
+    <div class="login-card">
+      <img class="card-logo" src="{{ logo }}" alt="Conect Oficina">
+      <h1>Bem-vindo <span>de volta!</span></h1>
+      <p class="sub">Entre para acessar o sistema</p>
+
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}
+          <div class="alert {{ cat }}">{{ m }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form action="{{ url_for('do_login') }}" method="POST" autocomplete="off">
+        <div class="field">
+          <span class="icon"><svg class="ic"><use href="{{ sprite }}#i-user"/></svg></span>
+          <input type="text" name="ident" placeholder="Usuário ou e-mail"
+                 value="{{ remembered or '' }}" required autofocus maxlength="100">
+        </div>
+        <div class="field">
+          <span class="icon"><svg class="ic"><use href="{{ sprite }}#i-lock"/></svg></span>
+          <input type="password" id="senha" name="senha" placeholder="Senha" required>
+          <button type="button" class="eye" id="togglePass" title="Mostrar/ocultar"><svg class="ic"><use id="eyeUse" href="{{ sprite }}#i-eye-off"/></svg></button>
+        </div>
+        <div class="row">
+          <label class="check"><input type="checkbox" name="lembrar" checked><span class="box"><svg class="ic ic-xs"><use href="{{ sprite }}#i-check"/></svg></span> Lembrar de mim</label>
+          <a class="link" href="#" onclick="alert('Fale com o administrador para redefinir.');return false;">Esqueci minha senha?</a>
+        </div>
+        <button class="btn-red" type="submit"><svg class="ic"><use href="{{ sprite }}#i-arrow"/></svg>&nbsp;&nbsp;ENTRAR</button>
+      </form>
+
+      <div class="login-foot"><svg class="ic ic-sm"><use href="{{ sprite }}#i-wrench"/></svg> <strong style="color:#14161a;">Conect Oficina</strong> — Sistema de Gestão<br>© 2026</div>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

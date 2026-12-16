@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="index,follow">
+<title>Conect Oficina — Portal institucional</title>
+<link rel="icon" type="image/png" href="/static/img/logo-motoos.png">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+.p-institutional{min-height:100vh;display:flex;flex-direction:column;background:#14161a;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;}
+.p-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px clamp(18px,5vw,56px);border-bottom:1px solid rgba(255,255,255,.08);}
+.p-brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:20px;letter-spacing:.2px;text-decoration:none;color:#fff;}
+.p-brand img{height:34px;}
+.p-brand span{color:#e11d2e;}
+.p-top a.p-home{font-size:14px;color:#cbd5e1;text-decoration:none;border:1px solid rgba(255,255,255,.18);padding:9px 16px;border-radius:999px;transition:.15s;}
+.p-top a.p-home:hover{background:#fff;color:#14161a;border-color:#fff;}
+.p-main{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:clamp(32px,6vw,72px) clamp(18px,5vw,40px);}
+.p-main h1{font-size:clamp(28px,4vw,40px);font-weight:900;margin:0 0 10px;}
+.p-main .p-sub{color:#cbd5e1;font-size:17px;max-width:660px;margin:0 0 34px;line-height:1.6;}
+.p-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;}
+.p-card{display:flex;flex-direction:column;gap:12px;background:#1b1e24;border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:30px;text-decoration:none;color:#fff;transition:.18s;}
+.p-card:hover{transform:translateY(-4px);border-color:#e11d2e;box-shadow:0 16px 40px rgba(0,0,0,.45);}
+.p-tag{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#e11d2e;border:1px solid rgba(225,29,46,.45);border-radius:999px;padding:5px 12px;}
+.p-card h2{margin:2px 0 0;font-size:23px;font-weight:900;}
+.p-card p{margin:0;color:#cbd5e1;font-size:15px;line-height:1.6;}
+.p-card ul{margin:4px 0 0;padding-left:18px;color:#9ca3af;font-size:14px;line-height:1.7;}
+.p-cta{margin-top:auto;padding-top:14px;font-size:15px;font-weight:800;color:#fff;}
+.p-cta svg{width:16px;height:16px;vertical-align:-3px;margin-left:6px;}
+.p-notes{margin-top:38px;padding:18px 22px;border-radius:14px;background:rgba(255,255,255,.05);color:#cbd5e1;font-size:14.5px;line-height:1.7;}
+.p-notes a{color:#fff;font-weight:700;}
+.p-foot{border-top:1px solid rgba(255,255,255,.08);padding:20px clamp(18px,5vw,56px);color:#9ca3af;font-size:13.5px;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;}
+.flashes{margin:0 0 22px;}
+.alert{padding:12px 16px;border-radius:12px;font-size:14.5px;margin-bottom:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e5e7eb;}
+.alert.error{border-color:rgba(225,29,46,.6);background:rgba(225,29,46,.14);}
+.alert.success{border-color:rgba(22,163,74,.6);background:rgba(22,163,74,.16);}
+</style>
+</head>
+<body class="p-institutional">
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<header class="p-top">
+  <a class="p-brand" href="{{ url_for('institucional') }}">
+    <img src="{{ url_for('static', filename='img/logo-motoos.png') }}" alt="Conect Oficina">
+    Conect<span>Oficina</span>
+  </a>
+  <a class="p-home" href="{{ url_for('institucional') }}">Voltar ao site</a>
+</header>
+
+<main class="p-main">
+  <h1>Portal institucional</h1>
+  <p class="p-sub">Escolha o acesso certo. Esta página é pública: você pode navegar por aqui sem fazer login.</p>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}
+    <div class="flashes">
+      {% for cat, m in msgs %}
+      <div class="alert {{ cat }}">{{ m }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="p-cards">
+    <a class="p-card" href="{{ url_for('portal_login') }}">
+      <span class="p-tag">Área do cliente</span>
+      <h2>Minha Moto</h2>
+      <p>Acompanhe os serviços da sua moto em tempo real, sem precisar ligar na oficina.</p>
+      <ul>
+        <li>Ordens de serviço e status</li>
+        <li>Orçamentos para aprovação</li>
+        <li>Histórico e relatórios de manutenção</li>
+      </ul>
+      <span class="p-cta">Entrar com CPF/CNPJ
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>
+
+    <a class="p-card" href="{{ url_for('login') }}">
+      <span class="p-tag">Área da oficina</span>
+      <h2>Oficina</h2>
+      <p>Acesso do dono e da equipe para administrar a oficina com rotina completa.</p>
+      <ul>
+        <li>Ordens de serviço e agenda</li>
+        <li>Clientes, veículos e estoque</li>
+        <li>Relatórios e configurações</li>
+      </ul>
+      <span class="p-cta">Entrar na área da oficina
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>
+  </div>
+
+  <div class="p-notes">
+    <b>Primeiro acesso?</b> O login do cliente é exclusivo em
+    <a href="{{ url_for('portal_login') }}">/portal/minhamoto/login</a> e a área administrativa da oficina começa em
+    <a href="{{ url_for('login') }}">/oficina/login</a>. Dúvidas, fale com a oficina.
+  </div>
+</main>
+
+<footer class="p-foot">
+  <span>© 2026 Conect Oficina — Gestão de ordens de serviço</span>
+  <span><a href="{{ url_for('institucional') }}" style="color:#cbd5e1;">Início</a></span>
+</footer>
+</body>
+</html>

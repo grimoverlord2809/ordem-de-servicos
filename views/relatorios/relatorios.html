@@ -1,0 +1,201 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% include "toolbar_vw.html" %}
+    <div class="content">
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <h3 style="margin:0;">Filtros <span id="relCount" class="badge" style="margin-left:8px;"></span></h3>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="relMeta" style="color:#6b7280;font-size:12px;"></span>
+            <a id="btnPdfGeral" class="btn-ghost" style="text-decoration:none;" href="#" target="_blank" title="PDF consolidado com os filtros atuais">PDF do relatório</a>
+          </div>
+        </div>
+        <form id="filtrosForm" method="get" action="{{ url_for('relatorios') }}" onsubmit="return false;">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="f_nome">Nome do cliente</label>
+              <input type="text" id="f_nome" name="nome" value="{{ f.nome }}" placeholder="Ex: Ana" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label for="f_prot">Protocolo da OS</label>
+              <input type="text" id="f_prot" name="protocolo" value="{{ f.protocolo }}" placeholder="Ex: OS-2026-0001" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label for="f_cpf">CPF / CNPJ</label>
+              <input type="text" id="f_cpf" name="cpf" value="{{ f.cpf }}" placeholder="Somente números ou formatado" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label>Exibição</label>
+              <select id="f_modo" name="modo">
+                <option value="individual" {{ 'selected' if modo=='individual' else '' }}>Individual (por OS)</option>
+                <option value="agrupado" {{ 'selected' if modo=='agrupado' else '' }}>Agrupado por cliente</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="f_ini">Data início</label>
+              <input type="date" id="f_ini" name="data_ini" value="{{ f.data_ini }}">
+            </div>
+            <div class="form-group">
+              <label for="f_fim">Data fim</label>
+              <input type="date" id="f_fim" name="data_fim" value="{{ f.data_fim }}">
+            </div>
+            <div class="form-actions">
+              <a class="btn-ghost" id="btnLimpar" href="{{ url_for('relatorios') }}">Limpar</a>
+              <button class="btn" id="btnBuscar" type="submit">Pesquisar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div id="relStats" class="panel" style="margin-top:12px;display:none;">
+        <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:14px;">
+          <span>Encontradas: <strong id="stQtd">0</strong></span>
+          <span>Soma da página: <strong id="stSoma">R$ 0,00</strong></span>
+          <span id="stTempo" style="color:#6b7280;"></span>
+          <span style="flex:1"></span>
+          <span id="stPage" style="color:#6b7280;"></span>
+        </div>
+        <div id="pager" style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+          <button class="btn-ghost" id="pgPrev" type="button">← Anterior</button>
+          <button class="btn-ghost" id="pgNext" type="button">Próxima →</button>
+        </div>
+      </div>
+
+      <div id="relResults" style="margin-top:16px;">
+        <div class="panel"><h3 style="color:#6b7280;">Carregando…</h3></div>
+      </div>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>
+
+<style>
+#relResults .skel{border-radius:8px;background:linear-gradient(90deg,#eef1f4 25%,#e2e7ec 50%,#eef1f4 75%);background-size:200% 100%;animation:sh 1.1s infinite;height:44px;margin:8px 0;}
+@keyframes sh{to{background-position:-200% 0;}}
+.badge{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;}
+.status-pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#eef2ff;color:#3730a3;}
+</style>
+
+<script>
+(function(){
+  const form = document.getElementById('filtrosForm');
+  const box = document.getElementById('relResults');
+  const stats = document.getElementById('relStats');
+  const elCount = document.getElementById('relCount');
+  const elMeta = document.getElementById('relMeta');
+  const btnPdfGeral = document.getElementById('btnPdfGeral');
+  let page = 1;
+  const perPage = 100;
+  let timer = null, abort = null, lastModo = 'individual';
+
+  function params(pg){
+    const fd = new FormData(form);
+    const q = new URLSearchParams();
+    for (const [k,v] of fd.entries()){ if(v !== '') q.set(k, v); }
+    q.set('page', pg || page);
+    q.set('per_page', perPage);
+    return q;
+  }
+  function skeleton(){
+    box.innerHTML = '<div class="panel"><h3>Buscando… <span style="color:#6b7280;font-weight:400;" id="skelMsg"></span></h3>'
+      + '<div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+  }
+  function esc(s){ return String(s ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function rowInd(o){
+    return `<tr>
+      <td><strong>${esc(o.protocolo)}</strong></td>
+      <td>${esc(o.cliente)}</td>
+      <td>${esc(o.cpf || '—')}</td>
+      <td>${esc(o.moto)}</td>
+      <td><span class="status-pill">${esc(o.status || '—')}</span></td>
+      <td>${esc(o.abertura)}</td>
+      <td>${esc(o.total_br)}</td>
+      <td><div class="tbl-actions"><a class="btn" style="text-decoration:none;padding:6px 14px;font-size:13px;" href="${esc(o.pdf)}" target="_blank" rel="noopener">PDF</a></div></td>
+    </tr>`;
+  }
+
+  function renderIndividual(d){
+    if(!d.oss || !d.oss.length){
+      box.innerHTML = '<div class="panel"><h3 style="color:#6b7280;">Nenhum resultado para os filtros.</h3></div>';
+      return;
+    }
+    box.innerHTML = `<div class="panel"><h3>Ordens de serviço (${d.total} no filtro · mostrando ${d.oss.length})</h3>
+      <div style="overflow-x:auto;"><table><thead><tr><th>Protocolo</th><th>Cliente</th><th>CPF</th><th>Moto</th><th>Status</th><th>Abertura</th><th>Total</th><th style="text-align:right;">PDF</th></tr></thead>
+      <tbody>${d.oss.map(rowInd).join('')}</tbody></table></div></div>`;
+  }
+
+  function renderAgrupado(d){
+    if(!d.grupos || !d.grupos.length){
+      box.innerHTML = '<div class="panel"><h3 style="color:#6b7280;">Nenhum resultado para os filtros.</h3></div>';
+      return;
+    }
+    box.innerHTML = d.grupos.map(g => `<div class="panel" style="margin-bottom:16px;">
+      <h3>${esc(g.cliente)} <span style="color:#6b7280;font-weight:400;font-size:13px;">${esc(g.cpf || '')} · ${g.qtd} OS · Total ${esc(g.total_br)}</span></h3>
+      <div style="overflow-x:auto;"><table><thead><tr><th>Protocolo</th><th>Moto</th><th>Status</th><th>Abertura</th><th>Total</th><th style="text-align:right;">PDF</th></tr></thead>
+      <tbody>${g.oss.map(rowInd).join('')}</tbody></table></div></div>`).join('');
+  }
+
+  async function buscar(pg, push){
+    page = pg || 1;
+    const q = params(page);
+    lastModo = (new FormData(form)).get('modo') || 'individual';
+    // deep-link sem reload + botão PDF geral acompanha filtros
+    const baseUrl = "{{ url_for('relatorios') }}";
+    const clean = new URLSearchParams(q); clean.delete('page'); clean.delete('per_page');
+    if(push === true){ history.replaceState(null, '', baseUrl + (clean.toString() ? '?' + clean.toString() : '')); }
+    else { history.replaceState(null, '', baseUrl + (clean.toString() ? '?' + clean.toString() : '')); }
+    btnPdfGeral.href = "{{ url_for('relatorios_resumo_pdf') }}?" + clean.toString();
+    if(abort) abort.abort();
+    abort = new AbortController();
+    skeleton();
+    const t0 = performance.now();
+    try{
+      const r = await fetch("{{ url_for('api_relatorios') }}?" + q.toString(), {signal: abort.signal, headers:{'Accept':'application/json'}});
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      const dt = Math.round(performance.now() - t0);
+      if(d.modo === 'agrupado') renderAgrupado(d); else renderIndividual(d);
+      stats.style.display = '';
+      document.getElementById('stQtd').textContent = d.total + (d.modo==='agrupado' ? ` (${d.count_grupos||0} clientes)` : '');
+      document.getElementById('stSoma').textContent = d.total_pagina_br || '—';
+      document.getElementById('stTempo').textContent = `Resposta em ${d.ms ?? dt} ms`;
+      document.getElementById('stPage').textContent = `Página ${d.page} de ${d.pages}`;
+      elCount.textContent = d.total + ' OS';
+      elMeta.textContent = `pág. ${d.page}/${d.pages}`;
+      document.getElementById('pgPrev').disabled = d.page <= 1;
+      document.getElementById('pgNext').disabled = d.page >= d.pages;
+    }catch(e){
+      if(e.name === 'AbortError') return;
+      box.innerHTML = '<div class="panel"><h3 style="color:#b91c1c;">Falha ao carregar. Verifique a conexão e tente de novo.</h3></div>';
+    }
+  }
+
+  function agendar(){
+    clearTimeout(timer);
+    timer = setTimeout(() => buscar(1), 350); // debounce: digitação não dispara reload
+  }
+
+  ['f_nome','f_prot','f_cpf'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', agendar);
+  });
+  ['f_modo','f_ini','f_fim'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('change', () => buscar(1));
+  });
+  form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); buscar(1); });
+  document.getElementById('btnLimpar').addEventListener('click', (e) => {
+    e.preventDefault(); form.reset(); buscar(1);
+  });
+  document.getElementById('pgPrev').addEventListener('click', () => { if(page > 1) buscar(page - 1); });
+  document.getElementById('pgNext').addEventListener('click', () => buscar(page + 1));
+
+  // primeira carga: usa filtros da URL (ex: ?protocolo=OS-2026-0004)
+  buscar(1);
+})();
+</script>

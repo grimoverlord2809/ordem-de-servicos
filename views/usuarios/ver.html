@@ -1,0 +1,51 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% include "toolbar_vw.html" %}
+    <div class="content">
+      <div class="panel">
+        <h3>Usuário: {{ u.login }}
+          {% if u.ativo %}<span class="badge on">Ativo</span>
+          {% else %}<span class="badge off">Inativo</span>{% endif %}
+        </h3>
+        <dl class="kv">
+          <dt>ID</dt><dd>{{ u.idUsuario }}</dd>
+          <dt>Nome</dt><dd>{{ u.nome }}</dd>
+          <dt>E-mail</dt><dd>{{ u.email }}</dd>
+          <dt>Telefone</dt><dd>{{ u.telefone or "—" }}</dd>
+          <dt>Perfis</dt><dd>{{ u.perfis or "—" }}</dd>
+          <dt>Criado em</dt><dd>{{ u.createdAt or "—" }}</dd>
+          <dt>Último login</dt><dd>{{ u.ultimoLogin or "—" }}</dd>
+          <dt>Tentativas</dt><dd>{{ u.tentativasLogin or 0 }}</dd>
+        </dl>
+        <div style="display:flex;gap:10px;padding:18px;flex-wrap:wrap;">
+          <a class="btn-ghost" href="{{ url_for('usuarios') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-back"/></svg>Voltar</a>
+          <a class="btn-ghost" href="{{ url_for('usuario_editar', uid=u.idUsuario) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-edit"/></svg>Editar</a>
+          <a class="btn-ghost" href="{{ url_for('usuario_senha', uid=u.idUsuario) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-key"/></svg>Mudar senha</a>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px;">
+        <h3>Últimas sessões</h3>
+        <table>
+          <thead><tr><th>Login em</th><th>IP</th><th>Logout</th><th>Estado</th></tr></thead>
+          <tbody>
+            {% for s in sessoes %}
+            <tr>
+              <td>{{ s.dataLogin or "—" }}</td>
+              <td>{{ s.ipAddress or "—" }}</td>
+              <td>{{ s.dataLogout or "—" }}</td>
+              <td>{% if s.ativa %}<span class="badge on">Ativa</span>{% else %}<span class="badge off">Encerrada</span>{% endif %}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" style="text-align:center;color:#6b7280;">Nenhuma sessão registrada.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>

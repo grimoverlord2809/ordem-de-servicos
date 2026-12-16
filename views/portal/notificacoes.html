@@ -1,0 +1,5 @@
+{% extends "views/portal/base.html" %}
+{% block portal_content %}
+<div class="portal-detail-head"><div><h2>Notificações</h2><p>Avisos de manutenção, serviços e atualizações da oficina.</p></div></div>
+<div class="portal-list">{% for n in notificacoes %}<div class="portal-notification-item {{ 'unread' if not n.lida else '' }}"><div><h3>{{ n.titulo|portal_texto }}</h3><p>{{ n.mensagem|portal_texto|replace('\n','<br>')|safe }}</p><time>{{ n.dataEnvio|dmyhms }}{% if n.placa %} · {{ n.placa }}{% endif %}</time></div>{% if not n.lida %}<form class="portal-read-form" method="post" action="{{ url_for('portal_notificacao_ler', notificacao_id=n.idNotificacao) }}"><button class="portal-btn-ghost" type="submit">Marcar como lida</button></form>{% else %}<span class="portal-muted">Lida</span>{% endif %}</div>{% else %}<div class="portal-card"><div class="portal-empty">Você não tem notificações.</div></div>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% include "toolbar_vw.html" %}
+    <div class="content client-detail-page record-detail" data-record-detail data-tab-prefix="cliente-tab" data-default-tab="visao-geral">
+
+      <!-- Cabeçalho do cliente -->
+      <div class="panel client-head">
+        <a class="btn-ghost" href="{{ url_for('clientes') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-back"/></svg>Voltar</a>
+        <div class="avatar-lg"><svg class="ic"><use href="{{ sprite }}#i-user"/></svg></div>
+        <div class="chead-info">
+          <span class="kicker">CLIENTE</span>
+          <h2>{{ c.nome }}
+            {% if c.ativo %}<span class="badge on">Ativo</span>
+            {% else %}<span class="badge off">Inativo</span>{% endif %}
+          </h2>
+          <small>Cliente desde {{ desde }} · ID: {{ c.idCliente }}</small>
+        </div>
+        <div class="chead-actions">
+          <a class="btn-ghost" href="{{ url_for('cliente_editar', cid=c.idCliente) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-edit"/></svg>Editar</a>
+          <form method="post" action="{{ url_for('cliente_excluir', cid=c.idCliente) }}" style="display:inline;" onsubmit="return confirm('Excluir {{ c.nome }}?');">
+            <button class="btn-ghost danger" type="submit"><svg class="ic ic-sm"><use href="{{ sprite }}#i-trash"/></svg>Excluir</button>
+          </form>
+          <a class="btn-red-sm" href="{{ url_for('ordem_servico_nova', cliente_id=c.idCliente) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-plus"/></svg>Nova ordem de serviço</a>
+        </div>
+      </div>
+
+      <nav class="record-tabs" data-record-tabs aria-label="Seções do cadastro do cliente">
+        <a href="#cliente-tab-visao-geral" data-record-tab="visao-geral" aria-selected="true"><svg class="ic ic-sm"><use href="{{ sprite }}#i-user"/></svg>Visão geral</a>
+        <a href="#cliente-tab-contatos" data-record-tab="contatos" aria-selected="false"><svg class="ic ic-sm"><use href="{{ sprite }}#i-phone"/></svg>Contatos e endereços</a>
+        <a href="#cliente-tab-motos" data-record-tab="motos" aria-selected="false"><svg class="ic ic-sm"><use href="{{ sprite }}#i-moto"/></svg>Motocicletas</a>
+        <a href="#cliente-tab-ordens" data-record-tab="ordens" aria-selected="false"><svg class="ic ic-sm"><use href="{{ sprite }}#i-wrench"/></svg>Ordens de serviço</a>
+      </nav>
+
+      <!-- Dados do cliente -->
+      <div class="panel" data-detail-tab="visao-geral" style="margin-top:16px;">
+        <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-user"/></svg>Dados do cliente</div>
+        <div class="data-wrap">
+          <div class="data-grid">
+            <div class="data-row"><svg class="ic ic-sm"><use href="{{ sprite }}#i-user"/></svg><span>Nome completo</span><strong>{{ c.nome|display_value }}</strong></div>
+            <div class="data-row"><svg class="ic ic-sm"><use href="{{ sprite }}#i-cal"/></svg><span>Data de nascimento</span><strong>{{ c.dataNascimento|display_value }}</strong></div>
+            <div class="data-row"><svg class="ic ic-sm"><use href="{{ sprite }}#i-id"/></svg><span>CPF/CNPJ</span><strong>{{ c.cpfCnpj|display_value }}</strong></div>
+            <div class="data-row"><svg class="ic ic-sm"><use href="{{ sprite }}#i-clock"/></svg><span>Cadastrado em</span><strong>{{ c.createdAt|display_value }}</strong></div>
+            <div class="data-row"><svg class="ic ic-sm"><use href="{{ sprite }}#i-mail"/></svg><span>E-mail</span><strong>{{ c.email|display_value }}</strong></div>
+            <div class="data-row"><svg class="ic ic-sm"><use href="{{ sprite }}#i-doc"/></svg><span>Observações</span><strong>{{ c.observacao|display_value }}</strong></div>
+            <div class="data-row"><svg class="ic ic-sm"><use href="{{ sprite }}#i-phone"/></svg><span>Telefone principal</span><strong>{{ c.telefone|display_value }}</strong></div>
+            <div class="data-row"><svg class="ic ic-sm"><use href="{{ sprite }}#i-phone"/></svg><span>Telefone 2</span><strong>{{ c.telefone2|display_value }}</strong></div>
+            <div class="data-row"><svg class="ic ic-sm"><use href="{{ sprite }}#i-phone"/></svg><span>WhatsApp</span><strong>{{ c.whatsapp|display_value }}</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contatos + Endereços -->
+      <div class="grid-2" data-detail-tab="contatos" hidden style="margin-top:16px;">
+        <div class="panel">
+          <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-phone"/></svg>Contatos e telefones ({{ contatos|length }})
+            <a class="btn-outline-red" href="{{ url_for('contato_novo', cid=c.idCliente) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-plus"/></svg>Adicionar contato</a>
+          </div>
+          <table>
+            <thead><tr><th>Nome</th><th>Parentesco</th><th>Telefone</th><th>WhatsApp</th><th>E-mail</th><th>Principal</th><th></th></tr></thead>
+            <tbody>
+              {% for t in contatos %}
+              <tr>
+                <td><strong>{{ t.nome }}</strong></td>
+                <td>{{ t.parentesco or '—' }}</td>
+                <td>{{ t.telefone or '—' }}</td>
+                <td>{{ t.whatsapp or '—' }}</td>
+                <td>{{ t.email or '—' }}</td>
+                  <td>
+                    {% if t.principal %}<span class="badge on">Principal</span>
+                  {% else %}
+                  <form method="post" action="{{ url_for('contato_principal', tid=t.idContato) }}" style="display:inline;">
+                    <button class="linklike" type="submit" title="Tornar principal">Tornar principal</button>
+                  </form>
+                  {% endif %}
+                </td>
+                <td><div class="tbl-actions">
+                  {% if t.idContato %}
+                  <a class="icon-btn" title="Editar" href="{{ url_for('contato_editar', tid=t.idContato) }}"><svg class="ic"><use href="{{ sprite }}#i-edit"/></svg></a>
+                  <form method="post" action="{{ url_for('contato_excluir', tid=t.idContato) }}" style="display:inline;" onsubmit="return confirm('Excluir contato?');">
+                    <button class="icon-btn danger" type="submit" title="Excluir"><svg class="ic"><use href="{{ sprite }}#i-trash"/></svg></button>
+                  </form>
+                  {% endif %}
+                </div></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="7"><div class="empty"><svg class="ic"><use href="{{ sprite }}#i-phone"/></svg>Nenhum contato adicional cadastrado.</div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-home"/></svg>Endereços ({{ enderecos|length }})
+            <a class="btn-outline-red" href="{{ url_for('endereco_novo', cid=c.idCliente) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-plus"/></svg>Novo endereço</a>
+          </div>
+          <table>
+            <thead><tr><th>Logradouro</th><th>Nº</th><th>Compl.</th><th>Bairro</th><th>Cidade/UF</th><th>CEP</th><th>Principal</th><th style="text-align:right;">Ações</th></tr></thead>
+            <tbody>
+              {% for e in enderecos %}
+              <tr>
+                <td><strong>{{ e.logradouro }}</strong></td>
+                <td>{{ e.numero or '—' }}</td>
+                <td>{{ e.complemento or '—' }}</td>
+                <td>{{ e.bairro or '—' }}</td>
+                <td>{{ e.cidade }}/{{ e.estado }}</td>
+                <td>{{ e.cep or '—' }}</td>
+                <td>
+                  {% if e.principal %}<span class="badge on">Principal</span>
+                  {% else %}
+                  <form method="post" action="{{ url_for('endereco_principal', eid=e.idEndereco) }}" style="display:inline;">
+                    <button class="linklike" type="submit" title="Tornar principal">Tornar principal</button>
+                  </form>
+                  {% endif %}
+                </td>
+                <td><div class="tbl-actions">
+                  <a class="icon-btn" title="Editar" href="{{ url_for('endereco_editar', eid=e.idEndereco) }}"><svg class="ic"><use href="{{ sprite }}#i-edit"/></svg></a>
+                  <form method="post" action="{{ url_for('endereco_excluir', eid=e.idEndereco) }}" style="display:inline;" onsubmit="return confirm('Excluir endereço?');">
+                    <button class="icon-btn danger" type="submit" title="Excluir"><svg class="ic"><use href="{{ sprite }}#i-trash"/></svg></button>
+                  </form>
+                </div></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="8" style="text-align:center;color:#6b7280;">Nenhum endereço cadastrado.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Veículos -->
+      <div class="panel" data-detail-tab="motos" hidden style="margin-top:16px;">
+        <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-moto"/></svg>Veículos deste cliente ({{ veiculos|length }})
+          <a class="btn-outline-red" href="{{ url_for('veiculo_novo', cid=c.idCliente) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-plus"/></svg>Adicionar veículo</a>
+        </div>
+        <table>
+          <thead><tr><th>Placa</th><th>Marca</th><th>Modelo</th><th>Ano</th><th>Cor</th><th>Combustível</th><th>Renavam</th><th style="text-align:right;">Ações</th></tr></thead>
+          <tbody>
+            {% for v in veiculos %}
+            <tr>
+              <td><strong>{{ v.placa }}</strong></td>
+              <td>{{ v.marca or '—' }}</td>
+              <td>{{ v.modelo or '—' }}</td>
+              <td>{{ v.anoFabricacao or '—' }}</td>
+              <td>{{ v.cor or '—' }}</td>
+              <td>{{ v.combustivel or '—' }}</td>
+              <td>{{ v.renavam or '—' }}</td>
+              <td><div class="tbl-actions">
+                <a class="icon-btn" title="Editar" href="{{ url_for('veiculo_editar', vid=v.idVeiculo) }}"><svg class="ic"><use href="{{ sprite }}#i-edit"/></svg></a>
+                <form method="post" action="{{ url_for('veiculo_excluir', vid=v.idVeiculo) }}" style="display:inline;" onsubmit="return confirm('Excluir veículo {{ v.placa }}?');">
+                  <button class="icon-btn danger" type="submit" title="Excluir"><svg class="ic"><use href="{{ sprite }}#i-trash"/></svg></button>
+                </form>
+              </div></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" style="text-align:center;color:#6b7280;">Nenhum veículo cadastrado.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- OS -->
+      <div class="panel" data-detail-tab="ordens" hidden style="margin-top:16px;">
+        <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg>Ordens de serviço ({{ oss|length }})
+          <a class="btn-outline-red" href="{{ url_for('ordem_servico_nova', cliente_id=c.idCliente) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-plus"/></svg>Nova ordem de serviço</a>
+        </div>
+        <table>
+          <thead><tr><th>Nº OS</th><th>Data entrada</th><th>Veículo</th><th>Serviço</th><th>Status</th><th>Valor</th><th style="text-align:right;">Ações</th></tr></thead>
+          <tbody>
+            {% for o in oss %}
+            <tr>
+              <td><strong>{{ o.numeroOS }}</strong></td>
+              <td>{{ o.dataAbertura|dmy }}</td>
+              <td class="nowrap">{{ o.placa or '—' }}</td>
+              <td>{{ (o.servico or '—')[:40] }}</td>
+              <td><span class="badge-tint" style="--c:{{ o.cor or '#6b7280' }}">{{ o.status or '—' }}</span></td>
+              <td class="nowrap">{{ o.valorTotal|brl }}</td>
+              <td><div class="tbl-actions">
+                <a class="icon-btn" title="Ver OS" href="{{ url_for('ordem_servico_detalhe', oid=o.idOrdemServico) }}"><svg class="ic"><use href="{{ sprite }}#i-eye"/></svg></a>
+                <a class="icon-btn" title="Ver PDF" href="{{ url_for('os_pdf', oid=o.idOrdemServico) }}" target="_blank"><svg class="ic"><use href="{{ sprite }}#i-doc"/></svg></a>
+              </div></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="text-align:center;color:#6b7280;">Nenhuma OS para este cliente.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>

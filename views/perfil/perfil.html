@@ -1,0 +1,533 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% include "toolbar_vw.html" %}
+    <div class="content pf-wrap">
+
+      <h1 class="pf-title" id="pfPageTitle">Meu perfil</h1>
+      <p class="pf-sub" id="pfPageSub">Gerencie suas informações pessoais e acesse as configurações da sua conta.</p>
+
+      <!-- Cabeçalho do perfil -->
+      <div class="panel pf-head">
+        <span class="pf-avatar">{{ (u.nome or '?')|iniciais }}</span>
+        <div class="pf-head-info">
+          <div class="pf-head-name">
+            <strong>{{ u.nome }}</strong>
+            {% if u.ativo %}<span class="badge on"><span class="pf-dot"></span>Ativo</span>
+            {% else %}<span class="badge off">Inativo</span>{% endif %}
+          </div>
+          <div class="pf-head-meta">
+            <span><svg class="ic ic-sm"><use href="{{ sprite }}#i-user"/></svg>{{ u.login }}</span>
+          </div>
+          <div class="pf-head-meta">
+            <span><svg class="ic ic-sm"><use href="{{ sprite }}#i-mail"/></svg>{{ u.email }}</span>
+            <span><svg class="ic ic-sm"><use href="{{ sprite }}#i-phone"/></svg>{{ u.telefone or '—' }}</span>
+          </div>
+        </div>
+        <div class="pf-head-actions">
+          <a class="btn-ghost" id="pfDashboardBack" href="{{ url_for('dashboard') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-back"/></svg>Voltar</a>
+          <a class="btn-ghost" id="pfSecurityBack" href="{{ url_for('perfil') }}" style="display:none;"><svg class="ic ic-sm"><use href="{{ sprite }}#i-back"/></svg>Voltar para o perfil</a>
+          <button class="btn-ghost" type="button" id="pfEditBtn"><svg class="ic ic-sm"><use href="{{ sprite }}#i-edit"/></svg>Editar perfil</button>
+          <a class="btn" id="pfChangePassword" href="{{ url_for('perfil') }}#seguranca" style="text-decoration:none;"><svg class="ic ic-sm"><use href="{{ sprite }}#i-lock"/></svg>Alterar senha</a>
+        </div>
+      </div>
+
+      <div class="pf-tabs" role="tablist" aria-label="Seções do perfil">
+        <button type="button" class="pf-tab active" data-tab="tab-pessoal" role="tab" aria-selected="true"><svg class="ic ic-sm"><use href="{{ sprite }}#i-user"/></svg>Informações pessoais</button>
+        <button type="button" class="pf-tab" data-tab="tab-seguranca" role="tab" aria-selected="false"><svg class="ic ic-sm"><use href="{{ sprite }}#i-lock"/></svg>Acesso e segurança</button>
+        <button type="button" class="pf-tab" data-tab="tab-permissoes" role="tab" aria-selected="false"><svg class="ic ic-sm"><use href="{{ sprite }}#i-users"/></svg>Permissões e preferências</button>
+      </div>
+
+      <div class="pf-tabpane active" id="tab-pessoal" role="tabpanel">
+        <!-- Informações pessoais -->
+        <div class="panel pf-card">
+          <div class="pf-card-head">
+            <span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-user"/></svg></span>
+            <div><b>Informações pessoais</b><small>Seus dados cadastrais no sistema.</small></div>
+          </div>
+          <form method="post" action="{{ url_for('perfil_salvar') }}" id="pfForm">
+            <div class="pf-rows">
+              <div class="pf-row">
+                <span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-user"/></svg>Nome completo</span>
+                <span class="pf-val pf-view">{{ u.nome }}</span>
+                <input class="pf-val pf-edit" type="text" name="nome" maxlength="100" required value="{{ u.nome }}">
+              </div>
+              <div class="pf-row">
+                <span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-mail"/></svg>E-mail</span>
+                <span class="pf-val pf-view">{{ u.email }}</span>
+                <input class="pf-val pf-edit" type="email" name="email" maxlength="100" required value="{{ u.email }}">
+              </div>
+              <div class="pf-row">
+                <span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-phone"/></svg>Telefone</span>
+                <span class="pf-val pf-view">{{ u.telefone or '—' }}</span>
+                <input class="pf-val pf-edit" type="text" name="telefone" maxlength="20" value="{{ u.telefone or '' }}">
+              </div>
+              <div class="pf-row">
+                <span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-id"/></svg>Login</span>
+                <span class="pf-val">{{ u.login }}</span>
+              </div>
+              <div class="pf-row">
+                <span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-doc"/></svg>CPF</span>
+                <span class="pf-val">{{ u.cpf or '—' }}</span>
+              </div>
+              <div class="pf-row">
+                <span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-users"/></svg>Cargo</span>
+                <span class="pf-val">{{ u.perfis or '—' }}</span>
+              </div>
+            </div>
+            <div class="pf-form-actions pf-edit">
+              <button class="btn-ghost" type="button" id="pfCancelBtn">Cancelar</button>
+              <button class="btn" type="submit">Salvar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="pf-tabpane" id="tab-seguranca" role="tabpanel">
+        <div class="panel pf-security-shell">
+          <nav class="pf-security-nav" aria-label="Opções de segurança">
+            <button class="pf-security-nav-item active" type="button" data-security-panel="senha"><svg class="ic ic-sm"><use href="{{ sprite }}#i-lock"/></svg>Alterar senha</button>
+            <button class="pf-security-nav-item" type="button" data-security-panel="sessoes"><svg class="ic ic-sm"><use href="{{ sprite }}#i-clock"/></svg>Sessões ativas</button>
+            <button class="pf-security-nav-item" type="button" data-security-panel="dois-fatores"><svg class="ic ic-sm"><use href="{{ sprite }}#i-key"/></svg>Verificações em duas etapas</button>
+          </nav>
+          <div class="pf-security-main">
+            <section class="pf-security-panel active" data-security-content="senha">
+              <div class="pf-security-heading">
+                <span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-lock"/></svg></span>
+                <div><h2>Alterar minha senha</h2><p>Por segurança, utilize uma senha forte e que você não utilize em outros sistemas.</p></div>
+              </div>
+              <form method="post" action="{{ url_for('mudar_senha_salvar') }}" class="pf-password-form" id="pfPasswordForm">
+                <div class="pf-password-field full">
+                  <label for="atual">Senha atual <b>*</b></label>
+                  <div class="pf-password-input">
+                    <input type="password" id="atual" name="atual" required autocomplete="current-password" placeholder="Digite sua senha atual">
+                    <button type="button" class="pf-password-toggle" data-password-toggle="atual" aria-label="Mostrar senha atual"><svg class="ic ic-sm"><use href="{{ sprite }}#i-eye"/></svg></button>
+                  </div>
+                  <small class="pf-password-feedback" id="pfCurrentPasswordMessage">A senha atual será validada ao salvar.</small>
+                </div>
+                <div class="pf-password-field">
+                  <label for="nova">Nova senha <b>*</b></label>
+                  <div class="pf-password-input">
+                    <input type="password" id="nova" name="nova" required minlength="8" autocomplete="new-password" placeholder="Digite sua nova senha">
+                    <button type="button" class="pf-password-toggle" data-password-toggle="nova" aria-label="Mostrar nova senha"><svg class="ic ic-sm"><use href="{{ sprite }}#i-eye"/></svg></button>
+                  </div>
+                </div>
+                <div class="pf-password-field">
+                  <label for="conf">Confirmar nova senha <b>*</b></label>
+                  <div class="pf-password-input">
+                    <input type="password" id="conf" name="conf" required minlength="8" autocomplete="new-password" placeholder="Repita sua nova senha">
+                    <button type="button" class="pf-password-toggle" data-password-toggle="conf" aria-label="Mostrar confirmação da nova senha"><svg class="ic ic-sm"><use href="{{ sprite }}#i-eye"/></svg></button>
+                  </div>
+                  <small class="pf-password-feedback" id="pfPasswordMatchMessage">As senhas ainda não coincidem.</small>
+                </div>
+                <div class="pf-password-tips">
+                  <svg class="ic"><use href="{{ sprite }}#i-lock"/></svg>
+                  <div><strong>Requisitos para uma senha segura:</strong><ul class="pf-password-rules" aria-live="polite">
+                    <li data-password-rule="length"><svg class="ic ic-sm"><use href="{{ sprite }}#i-check"/></svg><span>Mínimo de 8 caracteres</span></li>
+                    <li data-password-rule="special"><svg class="ic ic-sm"><use href="{{ sprite }}#i-check"/></svg><span>1 caractere especial</span></li>
+                    <li data-password-rule="number"><svg class="ic ic-sm"><use href="{{ sprite }}#i-check"/></svg><span>1 número</span></li>
+                    <li data-password-rule="upper"><svg class="ic ic-sm"><use href="{{ sprite }}#i-check"/></svg><span>1 caractere maiúsculo</span></li>
+                    <li data-password-rule="lower"><svg class="ic ic-sm"><use href="{{ sprite }}#i-check"/></svg><span>1 caractere minúsculo</span></li>
+                    <li data-password-rule="match"><svg class="ic ic-sm"><use href="{{ sprite }}#i-check"/></svg><span>As duas novas senhas são iguais</span></li>
+                  </ul></div>
+                </div>
+                <div class="pf-password-actions">
+                  <a class="btn-ghost" href="{{ url_for('perfil') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-back"/></svg>Cancelar</a>
+                  <button class="btn" id="pfSavePassword" type="submit"><svg class="ic ic-sm"><use href="{{ sprite }}#i-lock"/></svg>Salvar nova senha</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="pf-security-panel" data-security-content="sessoes" hidden>
+              <div class="pf-security-heading"><span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-clock"/></svg></span><div><h2>Sessões ativas</h2><p>Confira os acessos recentes associados à sua conta.</p></div></div>
+              <div class="pf-rows"><div class="pf-row"><span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-clock"/></svg>Último login</span><span class="pf-val">{{ u.ultimoLogin|dmyhms }}</span></div><div class="pf-row"><span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-lock"/></svg>Tentativas de login</span><span class="pf-val">{{ u.tentativasLogin or 0 }}</span></div></div>
+              <a class="btn-ghost pf-security-link" href="{{ url_for('perfil_atividades') }}">Ver atividade completa<svg class="ic ic-sm"><use href="{{ sprite }}#i-arrow"/></svg></a>
+            </section>
+
+            <section class="pf-security-panel" data-security-content="dois-fatores" hidden>
+              <div class="pf-security-heading"><span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-key"/></svg></span><div><h2>Verificações em duas etapas</h2><p>Adicione uma camada extra de proteção à sua conta.</p></div></div>
+              <div class="pf-security-notice"><strong>Autenticação em dois fatores desativada</strong><span>Esse recurso ainda não foi configurado para o seu usuário.</span></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="pf-tabpane" id="tab-permissoes" role="tabpanel">
+      <div class="pf-grid">
+        <!-- Permissões e perfis -->
+        <div class="panel pf-card">
+          <div class="pf-card-head">
+            <span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-users"/></svg></span>
+            <div><b>Permissões e perfis</b><small>Seus perfis de acesso e permissões no sistema.</small></div>
+          </div>
+          <div class="pf-rows">
+            <div class="pf-row">
+              <span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-cal"/></svg>Perfis de acesso</span>
+              <span class="pf-val"><span class="pf-role">{{ (u.perfis or '—').split(',')[0] }}</span></span>
+            </div>
+            <div class="pf-row pf-row-top">
+              <span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-doc"/></svg>Áreas de acesso</span>
+              <span class="pf-val pf-chips">
+                <span class="pf-chip">Clientes</span>
+                <span class="pf-chip">Ordens de serviço</span>
+                <span class="pf-chip">Estoque</span>
+                <span class="pf-chip">Usuários</span>
+                <span class="pf-chip">Relatórios</span>
+                <span class="pf-chip">Configurações</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preferências -->
+        <div class="panel pf-card">
+          <div class="pf-card-head">
+            <span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-gear"/></svg></span>
+            <div><b>Preferências</b><small>Suas preferências de uso do sistema.</small></div>
+          </div>
+          <div class="pf-rows">
+            <div class="pf-row">
+              <span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-doc"/></svg>Tema do sistema</span>
+              <span class="pf-val">
+                <select class="pf-select" id="pfTheme">
+                  <option value="claro">Claro</option>
+                  <option value="escuro">Escuro</option>
+                </select>
+              </span>
+            </div>
+            <div class="pf-row">
+              <span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-search"/></svg>Idioma</span>
+              <span class="pf-val">
+                <select class="pf-select" id="pfLang">
+                  <option value="pt-BR">Português (Brasil)</option>
+                  <option value="en">English</option>
+                  <option value="es">Español</option>
+                </select>
+              </span>
+            </div>
+            <div class="pf-row">
+              <span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-mail"/></svg>Notificações por e-mail</span>
+              <span class="pf-val pf-toggle-row">
+                <button type="button" class="pf-toggle" id="pfNotifMail" role="switch" aria-checked="true" aria-label="Notificações por e-mail"><span></span></button>
+                <small>Receber notificações do sistema</small>
+              </span>
+            </div>
+            <div class="pf-row">
+              <span class="pf-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-bell"/></svg>Notificações no navegador</span>
+              <span class="pf-val pf-toggle-row">
+                <button type="button" class="pf-toggle" id="pfNotifWeb" role="switch" aria-checked="true" aria-label="Notificações no navegador"><span></span></button>
+                <small>Receber notificações no navegador</small>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>
+
+<style>
+.pf-wrap{max-width:1240px;}
+.pf-title{font-size:26px;font-weight:800;margin:2px 0 2px;}
+.pf-sub{color:#6b7280;font-size:13.5px;margin-bottom:14px;}
+.pf-head{display:flex;align-items:center;gap:20px;padding:24px 26px !important;flex-wrap:wrap;box-shadow:0 1px 3px rgba(16,24,40,.06);}
+.pf-avatar{width:84px;height:84px;border-radius:50%;background:#14161a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;flex:none;}
+.pf-head-info{display:flex;flex-direction:column;gap:5px;min-width:220px;flex:1;}
+.pf-head-name{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.pf-head-name strong{font-size:20px;}
+.pf-dot{width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block;margin-right:5px;vertical-align:1px;}
+.pf-head-meta{display:flex;gap:22px;flex-wrap:wrap;color:#4b5563;font-size:13.5px;}
+.pf-head-meta span{display:inline-flex;align-items:center;gap:6px;}
+.pf-head-meta .ic{color:#6b7280;}
+.pf-head-actions{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap;}
+.pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;}
+.pf-card{padding:22px 24px !important;box-shadow:0 1px 3px rgba(16,24,40,.06);}
+.pf-full{margin-top:20px;}
+.pf-card-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.pf-ico{width:42px;height:42px;border-radius:50%;background:#fde8ea;color:#e11d2e;display:flex;align-items:center;justify-content:center;flex:none;}
+.pf-card-head b{display:block;font-size:15.5px;}
+.pf-card-head small{color:#6b7280;font-size:12.5px;}
+.pf-rows{display:flex;flex-direction:column;gap:8px;}
+.pf-row{display:grid;grid-template-columns:1fr 1.4fr;border:1px solid #eef1f4;border-radius:10px;background:#fff;overflow:hidden;}
+.pf-row-top{align-items:start;}
+.pf-label{display:flex;align-items:center;gap:8px;background:#f8fafc;color:#374151;font-size:13px;font-weight:600;padding:12px 16px;}
+.pf-label .ic{color:#4b5563;}
+.pf-val{padding:12px 16px;font-size:13.5px;color:#111827;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+input.pf-val{border:1px solid #e11d2e;border-radius:8px;outline:none;width:100%;margin:7px 10px 7px 0;}
+.pf-edit{display:none !important;}
+.pf-wrap.editing div.pf-edit{display:flex !important;}
+.pf-wrap.editing input.pf-edit{display:block !important;width:calc(100% - 10px);}
+.pf-wrap.editing .pf-view{display:none !important;}
+.pf-form-actions{display:none;gap:10px;justify-content:flex-end;margin-top:12px;}
+.pf-wrap.editing .pf-form-actions{display:flex !important;}
+.pf-pill-off{display:inline-flex;align-items:center;gap:6px;background:#fde8ea;color:#e11d2e;font-weight:700;font-size:12.5px;padding:4px 12px;border-radius:999px;}
+.pf-dot-off{width:14px;height:14px;border-radius:50%;border:2px solid #e11d2e;display:inline-flex;align-items:center;justify-content:center;font-size:9px;}
+.pf-role{display:inline-block;background:#fde8ea;color:#e11d2e;font-weight:700;font-size:12.5px;padding:4px 12px;border-radius:7px;}
+.pf-chips{gap:8px;}
+.pf-chip{background:#f1f2f6;color:#374151;font-size:12.5px;padding:5px 13px;border-radius:999px;white-space:nowrap;}
+.pf-select{border:none;background:transparent;font-size:13.5px;color:#111827;outline:none;cursor:pointer;width:100%;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right center;padding-right:18px;}
+.pf-toggle-row small{color:#4b5563;font-size:12.5px;}
+.pf-toggle{width:44px;height:24px;border-radius:999px;border:none;background:#e11d2e;position:relative;cursor:pointer;flex:none;transition:background .2s;}
+.pf-toggle span{position:absolute;top:3px;left:23px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s;}
+.pf-toggle[aria-checked="false"]{background:#d1d5db;}
+.pf-toggle[aria-checked="false"] span{left:3px;}
+.pf-activity-head .pf-ver-todas{margin-left:auto;text-decoration:none;font-size:13px;}
+.pf-table{width:100%;border-collapse:collapse;font-size:13px;}
+.pf-table thead th{text-align:left;font-size:11px;color:#6b7280;font-weight:700;padding:10px 14px;border-bottom:1px solid #eef1f4;white-space:nowrap;}
+.pf-table tbody td{padding:10px 14px;border-bottom:1px solid #f3f4f6;color:#374151;white-space:nowrap;}
+.pf-table tbody tr:last-child td{border-bottom:none;}
+.pf-ok{color:#15803d;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;}
+.pf-tabs{display:flex;gap:4px;margin:16px 0 0;flex-wrap:wrap;border-bottom:1px solid var(--line);}
+.pf-tab{display:inline-flex;align-items:center;gap:8px;border:none;background:none;color:#6b7280;font-size:14px;font-weight:700;padding:12px 16px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;}
+.pf-tab .ic{color:#9ca3af;}
+.pf-tab:hover{color:var(--red);}
+.pf-tab:hover .ic{color:var(--red);}
+.pf-tab.active{color:var(--red);border-bottom-color:var(--red);}
+.pf-tab.active .ic{color:var(--red);}
+.pf-tabpane{display:none;}
+.pf-tabpane.active{display:block;animation:dropIn .25s ease;}
+.pf-tabpane .panel:first-child{margin-top:16px;}
+.pf-tabpane .pf-grid{margin-top:16px;}
+.pf-security-shell{display:grid;grid-template-columns:226px minmax(0,1fr);padding:0 !important;overflow:hidden;}
+.pf-security-nav{display:flex;flex-direction:column;gap:4px;padding:14px 12px;border-right:1px solid #eef1f4;background:#fff;}
+.pf-security-nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:12px 10px;border:0;border-left:3px solid transparent;border-radius:7px;background:transparent;color:#374151;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;text-align:left;}
+.pf-security-nav-item .ic{color:#6b7280;flex:none;}
+.pf-security-nav-item:hover{background:#fff5f5;color:var(--red);}
+.pf-security-nav-item.active{border-left-color:var(--red);background:#fff0f1;color:var(--red);}
+.pf-security-nav-item.active .ic{color:var(--red);}
+.pf-security-main{min-width:0;padding:22px 16px;}
+.pf-security-panel[hidden]{display:none;}
+.pf-security-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px;}
+.pf-security-heading h2{margin:2px 0 3px;color:#1f2937;font-size:16px;}
+.pf-security-heading p{margin:0;color:#6b7280;font-size:12.5px;line-height:1.45;}
+.pf-password-form{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;padding:16px 14px;border:1px solid #eef1f4;border-radius:10px;}
+.pf-password-field{min-width:0;}
+.pf-password-field.full{grid-column:1 / -1;}
+.pf-password-field label{display:block;margin-bottom:6px;color:#374151;font-size:12px;font-weight:700;}
+.pf-password-field label b{color:var(--red);}
+.pf-password-input{position:relative;display:flex;align-items:center;}
+.pf-password-input input{width:100%;min-width:0;padding:10px 40px 10px 12px;border:1px solid #dfe4ea;border-radius:8px;outline:0;color:#111827;font:inherit;font-size:12.5px;}
+.pf-password-input input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(225,29,46,.1);}
+.pf-password-input input::placeholder{color:#9ca3af;}
+.pf-password-feedback{display:block;margin-top:5px;color:#9ca3af;font-size:10.5px;line-height:1.35;}
+.pf-password-feedback.valid{color:#15803d;}
+.pf-password-feedback.invalid{color:var(--red);}
+.pf-password-toggle{position:absolute;right:8px;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;background:transparent;color:#6b7280;cursor:pointer;}
+.pf-password-toggle:hover{color:var(--red);}
+.pf-password-tips{display:flex;grid-column:1 / -1;gap:10px;padding:12px 13px;border-radius:8px;background:#fff0f2;color:#4b5563;font-size:12px;line-height:1.45;}
+.pf-password-tips > .ic{width:20px;height:20px;flex:none;color:var(--red);}
+.pf-password-tips strong{display:block;margin-bottom:4px;color:var(--red);}
+.pf-password-tips ul{margin:0;padding-left:0;list-style:none;}
+.pf-password-rules{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;}
+.pf-password-rules li{display:flex;align-items:center;gap:5px;color:#4b5563;font-size:11px;}
+.pf-password-rules li .ic{flex:none;color:#9ca3af;}
+.pf-password-rules li.valid{color:#15803d;font-weight:700;}
+.pf-password-rules li.valid .ic{color:#15803d;}
+.pf-password-actions{display:flex;grid-column:1 / -1;justify-content:flex-end;gap:10px;padding-top:0;}
+.pf-security-link{margin-top:16px;text-decoration:none;}
+.pf-security-notice{display:grid;gap:4px;padding:14px 16px;border:1px solid #fecdd3;border-radius:9px;background:#fff5f5;color:#4b5563;font-size:12.5px;}
+.pf-security-notice strong{color:var(--red);}
+@media (max-width:900px){.pf-grid{grid-template-columns:1fr;}.pf-row{grid-template-columns:1fr;}.pf-label{background:none;padding-bottom:0;}.pf-security-shell{grid-template-columns:1fr;}.pf-security-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-right:0;border-bottom:1px solid #eef1f4;}.pf-security-nav-item{align-items:flex-start;flex-wrap:wrap;border-left:0;border-bottom:3px solid transparent;padding:10px 8px;font-size:11px;}.pf-security-nav-item.active{border-bottom-color:var(--red);}.pf-security-main{padding:18px 12px;}.pf-password-form{grid-template-columns:1fr;}.pf-password-field.full,.pf-password-tips,.pf-password-actions{grid-column:auto;}.pf-password-actions{flex-direction:column-reverse;}.pf-password-actions .btn,.pf-password-actions .btn-ghost{justify-content:center;}}
+</style>
+
+<script>
+(function(){
+  // Tabs: Informações pessoais | Acesso e segurança | Permissões e preferências
+  var tabs = document.querySelectorAll('.pf-tab');
+  var pageTitle = document.getElementById('pfPageTitle');
+  var pageSub = document.getElementById('pfPageSub');
+  var dashboardBack = document.getElementById('pfDashboardBack');
+  var securityBack = document.getElementById('pfSecurityBack');
+  var editButton = document.getElementById('pfEditBtn');
+  var changePassword = document.getElementById('pfChangePassword');
+  var crumbCurrent = document.querySelector('.crumbs .here');
+  var securityCrumb;
+  function updateSecurityCrumb(security){
+    if(!crumbCurrent) return;
+    crumbCurrent.textContent = 'Meu perfil';
+    if(security){
+      if(!securityCrumb){
+        securityCrumb = document.createElement('span');
+        securityCrumb.className = 'here pf-security-crumb';
+        securityCrumb.textContent = 'Alterar minha senha';
+        var separator = document.createElement('span');
+        separator.className = 'sep pf-security-separator';
+        separator.textContent = '›';
+        crumbCurrent.after(separator, securityCrumb);
+      }
+    }else if(securityCrumb){
+      var separator = securityCrumb.previousElementSibling;
+      if(separator && separator.classList.contains('pf-security-separator')) separator.remove();
+      securityCrumb.remove();
+      securityCrumb = null;
+    }
+  }
+  function updateProfileContext(id){
+    var security = id === 'tab-seguranca';
+    if(pageTitle) pageTitle.textContent = security ? 'Alterar minha senha' : 'Meu perfil';
+    if(pageSub) pageSub.textContent = security ? 'Atualize sua senha de acesso ao sistema.' : 'Gerencie suas informações pessoais e acesse as configurações da sua conta.';
+    if(dashboardBack) dashboardBack.style.display = security ? 'none' : '';
+    if(securityBack) securityBack.style.display = security ? '' : 'none';
+    if(editButton) editButton.style.display = security ? 'none' : '';
+    if(changePassword) changePassword.style.display = security ? 'none' : '';
+    updateSecurityCrumb(security);
+  }
+  function selectTab(id, push){
+    tabs.forEach(function(b){
+      var on = b.getAttribute('data-tab') === id;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('.pf-tabpane').forEach(function(p){
+      p.classList.toggle('active', p.id === id);
+    });
+    updateProfileContext(id);
+    if(push !== false){ try{ history.replaceState(null, '', '#' + id.replace('tab-', '')); }catch(e){} }
+  }
+  tabs.forEach(function(b){
+    b.addEventListener('click', function(){ selectTab(b.getAttribute('data-tab')); });
+  });
+  var h = (location.hash || '').replace('#', '');
+  if(h === 'seguranca') selectTab('tab-seguranca', false);
+  else if(h === 'permissoes') selectTab('tab-permissoes', false);
+  else updateProfileContext('tab-pessoal');
+
+  var securityButtons = document.querySelectorAll('[data-security-panel]');
+  securityButtons.forEach(function(button){
+    button.addEventListener('click', function(){
+      var panel = button.getAttribute('data-security-panel');
+      securityButtons.forEach(function(item){ item.classList.toggle('active', item === button); });
+      document.querySelectorAll('[data-security-content]').forEach(function(content){
+        var on = content.getAttribute('data-security-content') === panel;
+        content.classList.toggle('active', on);
+        content.hidden = !on;
+      });
+    });
+  });
+  document.querySelectorAll('[data-password-toggle]').forEach(function(button){
+    button.addEventListener('click', function(){
+      var input = document.getElementById(button.getAttribute('data-password-toggle'));
+      var use = button.querySelector('use');
+      if(!input) return;
+      var visible = input.type === 'password';
+      input.type = visible ? 'text' : 'password';
+      button.setAttribute('aria-label', visible ? 'Ocultar senha' : 'Mostrar senha');
+      if(use) use.setAttribute('href', '{{ sprite }}#' + (visible ? 'i-eye-off' : 'i-eye'));
+    });
+  });
+
+  var passwordForm = document.getElementById('pfPasswordForm');
+  var currentPassword = document.getElementById('atual');
+  var newPassword = document.getElementById('nova');
+  var confirmPassword = document.getElementById('conf');
+  var currentPasswordMessage = document.getElementById('pfCurrentPasswordMessage');
+  var passwordMatchMessage = document.getElementById('pfPasswordMatchMessage');
+  var passwordRules = document.querySelectorAll('[data-password-rule]');
+  function setPasswordRule(name, valid){
+    var rule = document.querySelector('[data-password-rule="' + name + '"]');
+    if(rule) rule.classList.toggle('valid', valid);
+    return valid;
+  }
+  function validatePasswordFields(){
+    if(!newPassword || !confirmPassword) return false;
+    var value = newPassword.value;
+    var confirmation = confirmPassword.value;
+    var rules = {
+      length: value.length >= 8,
+      special: /[^A-Za-z0-9]/.test(value),
+      number: /[0-9]/.test(value),
+      upper: /[A-Z]/.test(value),
+      lower: /[a-z]/.test(value),
+      match: value.length > 0 && value === confirmation
+    };
+    Object.keys(rules).forEach(function(name){ setPasswordRule(name, rules[name]); });
+    if(passwordMatchMessage){
+      passwordMatchMessage.textContent = rules.match ? 'As senhas conferem.' : 'As senhas ainda não coincidem.';
+      passwordMatchMessage.classList.toggle('valid', rules.match);
+      passwordMatchMessage.classList.toggle('invalid', confirmation.length > 0 && !rules.match);
+    }
+    return Object.keys(rules).every(function(name){ return rules[name]; });
+  }
+  function validateCurrentPassword(){
+    var filled = currentPassword && currentPassword.value.length > 0;
+    if(currentPasswordMessage){
+      currentPasswordMessage.textContent = filled ? 'Senha atual informada. Ela será confirmada ao salvar.' : 'A senha atual será validada ao salvar.';
+      currentPasswordMessage.classList.toggle('valid', filled);
+    }
+    return filled;
+  }
+  [newPassword, confirmPassword].forEach(function(input){
+    if(input) input.addEventListener('input', validatePasswordFields);
+  });
+  if(currentPassword) currentPassword.addEventListener('input', validateCurrentPassword);
+  if(passwordForm){
+    passwordForm.addEventListener('submit', function(event){
+      var passwordIsValid = validatePasswordFields();
+      var currentIsFilled = validateCurrentPassword();
+      if(!passwordIsValid || !currentIsFilled){
+        event.preventDefault();
+        if(!currentIsFilled && currentPassword) currentPassword.focus();
+        else if(!passwordIsValid && newPassword) newPassword.focus();
+      }
+    });
+  }
+  if(passwordRules.length) validatePasswordFields();
+
+  var wrap = document.querySelector('.pf-wrap');
+  var btn = document.getElementById('pfEditBtn');
+  var cancel = document.getElementById('pfCancelBtn');
+  if(btn && wrap){
+    btn.addEventListener('click', function(){
+      selectTab('tab-pessoal');
+      wrap.classList.add('editing');
+      var first = wrap.querySelector('input.pf-edit');
+      if(first) first.focus();
+    });
+  }
+  if(cancel && wrap){
+    cancel.addEventListener('click', function(){
+      wrap.classList.remove('editing');
+      var f = document.getElementById('pfForm');
+      if(f) f.reset();
+    });
+  }
+  // Preferências persistidas no navegador
+  function loadPref(id, key, def){
+    try{
+      var v = localStorage.getItem(key);
+      var el = document.getElementById(id);
+      if(!el) return;
+      if(el.tagName === 'SELECT'){ el.value = v || def; }
+      else { el.setAttribute('aria-checked', v === null ? def : v); }
+    }catch(e){}
+  }
+  function savePref(id, key, isSelect){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.addEventListener(isSelect ? 'change' : 'click', function(){
+      try{
+        if(isSelect){ localStorage.setItem(key, el.value); }
+        else{
+          var on = el.getAttribute('aria-checked') !== 'true';
+          el.setAttribute('aria-checked', on ? 'true' : 'false');
+          localStorage.setItem(key, on ? 'true' : 'false');
+        }
+      }catch(e){}
+    });
+  }
+  loadPref('pfTheme','pf_theme','claro');
+  loadPref('pfLang','pf_lang','pt-BR');
+  loadPref('pfNotifMail','pf_notif_mail','true');
+  loadPref('pfNotifWeb','pf_notif_web','true');
+  savePref('pfTheme','pf_theme',true);
+  savePref('pfLang','pf_lang',true);
+  savePref('pfNotifMail','pf_notif_mail',false);
+  savePref('pfNotifWeb','pf_notif_web',false);
+})();
+</script>

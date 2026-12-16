@@ -1,0 +1,210 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    <div class="content pf-wrap settings-page">
+
+      <header class="settings-hero">
+        <div class="settings-hero-icon"><svg class="ic"><use href="{{ sprite }}#i-gear"/></svg></div>
+        <div>
+          <span class="settings-kicker">Central de controle</span>
+          <h1 class="pf-title">Configurações</h1>
+          <p class="pf-sub">Ajuste integrações, perfis de uso e regras que mantêm a operação organizada.</p>
+        </div>
+      </header>
+
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% if msgs %}<div class="flashes settings-flashes">{% for cat, m in msgs %}<div class="alert {{ cat }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+
+      <nav class="config-tabs" aria-label="Seções de configurações">
+        <a class="config-tab {{ 'active' if tab != 'manutencao' else '' }}" href="{{ url_for('configuracoes', tab='comunicacao') }}" {% if tab != 'manutencao' %}aria-current="page"{% endif %}><span class="config-tab-icon"><svg class="ic ic-sm"><use href="{{ sprite }}#i-mail"/></svg></span><span><b>Comunicação</b><small>Telegram e Gmail</small></span></a>
+        <a class="config-tab {{ 'active' if tab == 'manutencao' else '' }}" href="{{ url_for('configuracoes', tab='manutencao') }}" {% if tab == 'manutencao' %}aria-current="page"{% endif %}><span class="config-tab-icon"><svg class="ic ic-sm"><use href="{{ sprite }}#i-wrench"/></svg></span><span><b>Manutenção preventiva</b><small>Perfis, regras e agendas</small></span></a>
+      </nav>
+
+      {% if tab == 'manutencao' %}
+      <div class="config-maintenance-head settings-section-head">
+        <div><h2>Manutenção preventiva</h2><p>Defina intervalos por perfil de uso e mantenha as agendas das motocicletas atualizadas.</p></div>
+        <form method="post" action="{{ url_for('config_manutencao_sincronizar') }}"><button class="btn" type="submit"><svg class="ic ic-sm"><use href="{{ sprite }}#i-refresh"/></svg>Atualizar agendas e avisos</button></form>
+      </div>
+
+      <div class="maint-grid">
+        <section class="panel pf-card">
+          <div class="pf-card-head"><span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-users"/></svg></span><div><b>Perfis de uso</b><small>Os perfis definem o contexto de uso da motocicleta.</small></div></div>
+          <form method="post" action="{{ url_for('config_manutencao_perfil_salvar') }}" id="tipoUsoForm">
+            <input type="hidden" name="idTipoUso" id="tipoUsoId">
+            <div class="form-grid maint-form-grid">
+              <div class="form-group full"><label for="tipoUsoNome">Nome do perfil *</label><input id="tipoUsoNome" name="descricao" maxlength="50" required placeholder="Ex.: Comum ou Avançado"></div>
+              <div class="form-group"><label for="tipoUsoKm">Multiplicador de km</label><input id="tipoUsoKm" name="multiplicadorKm" type="number" min="0.01" max="9.99" step="0.01" value="1.00"></div>
+              <div class="form-group"><label for="tipoUsoDias">Multiplicador de prazo</label><input id="tipoUsoDias" name="multiplicadorDias" type="number" min="0.01" max="9.99" step="0.01" value="1.00"></div>
+              <div class="form-group full"><label for="tipoUsoObs">Observação</label><textarea id="tipoUsoObs" name="observacao" rows="2" maxlength="500" placeholder="Quando este perfil deve ser usado?"></textarea></div>
+              <div class="form-group full"><label class="check"><input type="checkbox" name="ativo" id="tipoUsoAtivo" checked><span class="box"><svg class="ic ic-xs"><use href="{{ sprite }}#i-check"/></svg></span>Perfil ativo</label></div>
+              <div class="form-actions full"><button class="btn-ghost" type="button" id="tipoUsoLimpar">Limpar</button><button class="btn" type="submit">Salvar perfil</button></div>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel pf-card">
+          <div class="pf-card-head"><span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg></span><div><b>Regra de revisão</b><small>Use km, prazo ou os dois critérios.</small></div></div>
+          <form method="post" action="{{ url_for('config_manutencao_regra_salvar') }}" id="regraManutencaoForm">
+            <input type="hidden" name="idRegraManutencao" id="regraId">
+            <div class="form-grid maint-form-grid">
+              <div class="form-group"><label for="regraTipo">Perfil *</label><select id="regraTipo" name="idTipoUso" required>{% for t in tipos_uso %}<option value="{{ t.idTipoUso }}">{{ t.descricao }}{% if not t.ativo %} (inativo){% endif %}</option>{% endfor %}</select></div>
+              <div class="form-group"><label for="regraPeca">Item de manutenção *</label><select id="regraPeca" name="idPecaManutencao" required>{% for p in pecas_manutencao %}<option value="{{ p.idPecaManutencao }}">{{ p.descricao }}{% if p.categoria %} · {{ p.categoria }}{% endif %}</option>{% endfor %}</select></div>
+              <div class="form-group"><label for="regraKm">Intervalo em km</label><input id="regraKm" name="intervaloKm" type="number" min="1" step="100" placeholder="Ex.: 5000"></div>
+              <div class="form-group"><label for="regraMeses">Prazo em meses</label><input id="regraMeses" name="intervaloMeses" type="number" min="0.1" step="0.1" placeholder="Ex.: 6"></div>
+              <div class="form-group"><label for="regraAlertaKm">Avisar antes (km)</label><input id="regraAlertaKm" name="alertaKm" type="number" min="0" value="100"></div>
+              <div class="form-group"><label for="regraAlertaDias">Avisar antes (dias)</label><input id="regraAlertaDias" name="alertaDias" type="number" min="0" value="7"></div>
+              <div class="form-group full"><label class="check"><input type="checkbox" name="ativo" id="regraAtivo" checked><span class="box"><svg class="ic ic-xs"><use href="{{ sprite }}#i-check"/></svg></span>Regra ativa</label></div>
+              <div class="form-actions full"><button class="btn-ghost" type="button" id="regraLimpar">Limpar</button><button class="btn" type="submit">Salvar regra</button></div>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <section class="panel pf-card pf-full">
+        <div class="pf-card-head"><span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-users"/></svg></span><div><b>Perfis cadastrados</b><small>Resumo dos perfis, regras e motocicletas associadas.</small></div></div>
+        <div class="table-scroll"><table class="pf-table"><thead><tr><th>PERFIL</th><th>FATOR KM</th><th>FATOR PRAZO</th><th>MOTOS</th><th>REGRAS</th><th>STATUS</th><th></th></tr></thead><tbody>
+          {% for t in tipos_uso %}<tr><td><strong>{{ t.descricao }}</strong><small class="table-note">{{ t.observacao or 'Sem observação' }}</small></td><td>{{ t.multiplicadorKm }}</td><td>{{ t.multiplicadorDias }}</td><td>{{ t.veiculos }}</td><td>{{ t.regras }}</td><td><span class="badge {{ 'on' if t.ativo else 'off' }}">{{ 'Ativo' if t.ativo else 'Inativo' }}</span></td><td><button type="button" class="linklike js-editar-tipo" data-id="{{ t.idTipoUso }}" data-nome="{{ t.descricao|e }}" data-km="{{ t.multiplicadorKm }}" data-dias="{{ t.multiplicadorDias }}" data-obs="{{ (t.observacao or '')|e }}" data-ativo="{{ t.ativo }}">Editar</button></td></tr>
+          {% else %}<tr><td colspan="7" class="table-empty">Nenhum perfil cadastrado.</td></tr>{% endfor %}
+        </tbody></table></div>
+      </section>
+
+      <section class="panel pf-card pf-full">
+        <div class="pf-card-head"><span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-doc"/></svg></span><div><b>Regras por perfil</b><small>O prazo salvo em meses é convertido para dias no banco.</small></div></div>
+        <div class="table-scroll"><table class="pf-table"><thead><tr><th>PERFIL</th><th>ITEM</th><th>INTERVALO</th><th>ALERTA</th><th>STATUS</th><th></th></tr></thead><tbody>
+          {% for r in regras_manutencao %}<tr><td><strong>{{ r.tipoUso }}</strong></td><td>{{ r.manutencao }}</td><td>{% if r.intervaloKmEspecifico %}{{ r.intervaloKmEspecifico }} km{% endif %}{% if r.intervaloKmEspecifico and r.intervaloDiasEspecifico %} ou {% endif %}{% if r.intervaloDiasEspecifico %}{{ (r.intervaloDiasEspecifico / 30)|round(1) }} mês(es){% endif %}</td><td>{{ r.alertaKmAnterior or 0 }} km / {{ r.alertaDiasAnterior or 0 }} dias</td><td><span class="badge {{ 'on' if r.ativo else 'off' }}">{{ 'Ativa' if r.ativo else 'Inativa' }}</span></td><td class="row-actions"><button type="button" class="linklike js-editar-regra" data-id="{{ r.idRegraManutencao }}" data-tipo="{{ r.idTipoUso }}" data-peca="{{ r.idPecaManutencao }}" data-km="{{ r.intervaloKmEspecifico or '' }}" data-meses="{{ ((r.intervaloDiasEspecifico or 0) / 30)|round(1) if r.intervaloDiasEspecifico else '' }}" data-alertakm="{{ r.alertaKmAnterior or 0 }}" data-alertadias="{{ r.alertaDiasAnterior or 0 }}" data-ativo="{{ r.ativo }}">Editar</button><form method="post" action="{{ url_for('config_manutencao_regra_status', regra_id=r.idRegraManutencao) }}"><button class="linklike" type="submit">{{ 'Desativar' if r.ativo else 'Ativar' }}</button></form></td></tr>
+          {% else %}<tr><td colspan="6" class="table-empty">Nenhuma regra cadastrada.</td></tr>{% endfor %}
+        </tbody></table></div>
+      </section>
+
+      <section class="panel pf-card pf-full">
+        <div class="pf-card-head"><span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-moto"/></svg></span><div><b>Perfil das motocicletas</b><small>A manutenção é calculada por motocicleta, pois o uso pode variar entre veículos do mesmo cliente.</small></div></div>
+        <div class="table-scroll"><table class="pf-table"><thead><tr><th>CLIENTE</th><th>MOTOCICLETA</th><th>KM ATUAL</th><th>PERFIL DE USO</th><th></th></tr></thead><tbody>
+          {% for v in veiculos_manutencao %}<tr><td><strong>{{ v.cliente }}</strong></td><td>{{ v.placa }}{% if v.marca or v.modelo %}<small class="table-note">{{ v.marca or '' }} {{ v.modelo or '' }}</small>{% endif %}</td><td>{{ v.kmAtual }} km</td><td><select name="idTipoUso" form="perfilMoto{{ v.idVeiculo }}" aria-label="Perfil de {{ v.placa }}">{% for t in tipos_uso if t.ativo %}<option value="{{ t.idTipoUso }}" {{ 'selected' if v.idTipoUso == t.idTipoUso else '' }}>{{ t.descricao }}</option>{% endfor %}</select></td><td><form id="perfilMoto{{ v.idVeiculo }}" method="post" action="{{ url_for('config_manutencao_veiculo_salvar') }}"><input type="hidden" name="idVeiculo" value="{{ v.idVeiculo }}"><button class="icon-btn" title="Salvar perfil da motocicleta" type="submit"><svg class="ic"><use href="{{ sprite }}#i-check"/></svg></button></form></td></tr>
+          {% else %}<tr><td colspan="5" class="table-empty">Nenhuma motocicleta ativa encontrada.</td></tr>{% endfor %}
+        </tbody></table></div>
+      </section>
+      {% else %}
+       <div class="pf-grid settings-communication-grid">
+        <!-- Telegram -->
+        <div class="panel pf-card settings-card settings-card--telegram">
+          <div class="pf-card-head">
+            <span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-bell"/></svg></span>
+            <div><b>Bot do Telegram</b><small>Conexão com o bot para avisos aos clientes.</small></div>
+            {% if cfg.telegram_bot_token %}<span class="badge on settings-status">Configurado</span>
+            {% else %}<span class="badge off settings-status">Não configurado</span>{% endif %}
+          </div>
+          <form method="post" action="{{ url_for('config_tg_salvar') }}">
+            <div class="form-grid settings-form-grid">
+              <div class="form-group">
+                <label for="tg_token">Token do bot (BotFather)</label>
+                <input type="password" id="tg_token" name="token" placeholder="{{ tg_mask or '123456:ABC-DEF...' }}" autocomplete="off">
+                {% if tg_mask %}<small class="field-hint">Atual: {{ tg_mask }} (preencha só para trocar)</small>{% endif %}
+              </div>
+              <div class="form-group">
+                <label for="tg_chat_id">Chat ID do destinatário</label>
+                <input type="text" id="tg_chat_id" name="chat_id" placeholder="Ex.: 123456789" value="{{ cfg.telegram_chat_id }}" inputmode="numeric" autocomplete="off">
+                <small class="field-hint">No Telegram, abra o bot e envie /start antes de testar.</small>
+              </div>
+                <div class="form-group settings-toggle-group">
+                  <label class="settings-toggle"><input type="checkbox" name="ativo" {{ 'checked' if cfg.telegram_ativo=='1' else '' }}><span class="settings-switch"></span><span>Ativar envio pelo Telegram</span></label>
+                </div>
+                <div class="form-actions settings-actions">
+                <button class="btn-ghost" type="submit" name="acao" value="testar">Testar conexão</button>
+                <button class="btn" type="submit" name="acao" value="salvar">Salvar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Gmail -->
+        <div class="panel pf-card settings-card settings-card--gmail">
+          <div class="pf-card-head">
+            <span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-mail"/></svg></span>
+            <div><b>Gmail para clientes</b><small>Envio de mensagens aos clientes por e-mail.</small></div>
+            {% if cfg.gmail_email %}<span class="badge on settings-status">Configurado</span>
+            {% else %}<span class="badge off settings-status">Não configurado</span>{% endif %}
+          </div>
+          <form method="post" action="{{ url_for('config_gmail_salvar') }}">
+            <div class="form-grid settings-form-grid">
+              <div class="form-group">
+                <label for="gm_email">E-mail Gmail</label>
+                <input type="email" id="gm_email" name="email" placeholder="oficina@gmail.com" value="{{ cfg.gmail_email }}" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label for="gm_key">Chave de app <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" style="font-weight:400;">(como gerar?)</a></label>
+                <input type="password" id="gm_key" name="appkey" placeholder="{{ gm_mask or 'xxxx xxxx xxxx xxxx' }}" autocomplete="off">
+                {% if gm_mask %}<small class="field-hint">Atual: {{ gm_mask }} (preencha só para trocar)</small>{% endif %}
+              </div>
+                <div class="form-group settings-toggle-group">
+                  <label class="settings-toggle"><input type="checkbox" name="ativo" {{ 'checked' if cfg.gmail_ativo=='1' else '' }}><span class="settings-switch"></span><span>Ativar envio por e-mail</span></label>
+                </div>
+                <div class="form-actions settings-actions">
+                <button class="btn-ghost" type="submit" name="acao" value="testar">Enviar teste</button>
+                <button class="btn" type="submit" name="acao" value="salvar">Salvar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Perfis -->
+       <div class="panel pf-card pf-full settings-card settings-card--users">
+        <div class="pf-card-head">
+          <span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-users"/></svg></span>
+          <div><b>Perfis de usuários</b><small>Visão geral dos perfis de acesso do sistema.</small></div>
+          <a class="btn-ghost settings-head-link" href="{{ url_for('usuarios') }}">Gerenciar usuários</a>
+        </div>
+        <div style="overflow-x:auto;">
+        <table class="pf-table">
+          <thead><tr><th>PERFIL</th><th>USUÁRIOS</th></tr></thead>
+          <tbody>
+            {% for p in perfis %}
+            <tr><td><strong>{{ p.perfil }}</strong></td><td>{{ p.n }}</td></tr>
+            {% else %}
+            <tr><td colspan="2" style="text-align:center;color:#6b7280;">Nenhum perfil cadastrado.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+      {% endif %}
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>
+
+{% if tab == 'manutencao' %}
+<script>
+(function () {
+  const field = (id) => document.getElementById(id);
+  function limparTipo() {
+    field('tipoUsoId').value = ''; field('tipoUsoNome').value = ''; field('tipoUsoKm').value = '1.00';
+    field('tipoUsoDias').value = '1.00'; field('tipoUsoObs').value = ''; field('tipoUsoAtivo').checked = true;
+  }
+  document.querySelectorAll('.js-editar-tipo').forEach((button) => button.addEventListener('click', () => {
+    field('tipoUsoId').value = button.dataset.id; field('tipoUsoNome').value = button.dataset.nome;
+    field('tipoUsoKm').value = button.dataset.km; field('tipoUsoDias').value = button.dataset.dias;
+    field('tipoUsoObs').value = button.dataset.obs; field('tipoUsoAtivo').checked = button.dataset.ativo === '1';
+    field('tipoUsoNome').focus();
+  }));
+  document.getElementById('tipoUsoLimpar').addEventListener('click', limparTipo);
+  function limparRegra() {
+    field('regraId').value = ''; field('regraKm').value = ''; field('regraMeses').value = '';
+    field('regraAlertaKm').value = '100'; field('regraAlertaDias').value = '7'; field('regraAtivo').checked = true;
+  }
+  document.querySelectorAll('.js-editar-regra').forEach((button) => button.addEventListener('click', () => {
+    field('regraId').value = button.dataset.id; field('regraTipo').value = button.dataset.tipo;
+    field('regraPeca').value = button.dataset.peca; field('regraKm').value = button.dataset.km;
+    field('regraMeses').value = button.dataset.meses; field('regraAlertaKm').value = button.dataset.alertakm;
+    field('regraAlertaDias').value = button.dataset.alertadias; field('regraAtivo').checked = button.dataset.ativo === '1';
+    field('regraTipo').focus();
+  }));
+  document.getElementById('regraLimpar').addEventListener('click', limparRegra);
+})();
+</script>
+{% endif %}

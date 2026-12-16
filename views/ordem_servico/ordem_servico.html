@@ -1,0 +1,120 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% with notoolbar=true %}{% include "toolbar_vw.html" %}{% endwith %}
+    <div class="content os-page" data-os-api="{{ url_for('api_ordem_servico') }}" data-os-sprite="{{ sprite }}">
+      <section class="os-page-head">
+        <div>
+          <span class="os-eyebrow">Conect Oficina / Operação</span>
+          <h1>Ordens de Serviço</h1>
+          <p>Centralize o acompanhamento das motocicletas que estão na oficina.</p>
+        </div>
+        <div class="os-head-actions">
+          <a class="btn" href="{{ url_for('ordem_servico_nova') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-plus"/></svg>Nova OS</a>
+          <a class="btn-ghost" href="{{ url_for('relatorios') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-chart"/></svg>Relatórios</a>
+        </div>
+      </section>
+
+      <div class="os-workspace">
+        <aside class="os-module-nav" aria-label="Navegação da operação">
+          <span class="os-module-nav-title">Operação</span>
+          <button class="os-module-nav-item is-disabled" type="button" disabled title="Módulo de orçamento em breve"><svg class="ic ic-sm"><use href="{{ sprite }}#i-doc"/></svg><span>Orçamento</span><small>Em breve</small></button>
+          <a class="os-module-nav-item active" href="{{ url_for('ordem_servico') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-wrench"/></svg><span>Ordem de serviço</span></a>
+          <button class="os-module-nav-item is-disabled" type="button" disabled title="Histórico geral em breve"><svg class="ic ic-sm"><use href="{{ sprite }}#i-clock"/></svg><span>Históricos de serviços</span><small>Em breve</small></button>
+        </aside>
+
+        <div class="os-workspace-content">
+          <section class="panel os-filter-panel">
+        <div class="os-section-heading">
+          <div><h2>Buscar ordens</h2><small>Pesquise por OS, cliente, placa, moto, técnico ou serviço.</small></div>
+          <span class="os-result-count" id="os-result-count">{{ total }} resultado{{ 's' if total != 1 else '' }}</span>
+        </div>
+        <form class="os-filters" id="os-filters">
+          <div class="os-search-field">
+            <svg class="ic ic-sm"><use href="{{ sprite }}#i-search"/></svg>
+            <input type="search" name="q" value="{{ filters.q }}" placeholder="Pesquisar OS, cliente, CPF, placa ou serviço..." autocomplete="off" data-os-filter>
+          </div>
+          <select name="status" aria-label="Filtrar por status" data-os-filter>
+            {% for value, label in status_filters %}<option value="{{ value }}" {{ 'selected' if filters.status == value else '' }}>{{ label }}</option>{% endfor %}
+          </select>
+          <select name="periodo" aria-label="Filtrar por período" data-os-filter>
+            <option value="">Qualquer período</option>
+            <option value="hoje" {{ 'selected' if filters.periodo == 'hoje' else '' }}>Hoje</option>
+            <option value="ontem" {{ 'selected' if filters.periodo == 'ontem' else '' }}>Ontem</option>
+            <option value="7" {{ 'selected' if filters.periodo == '7' else '' }}>Últimos 7 dias</option>
+            <option value="30" {{ 'selected' if filters.periodo == '30' else '' }}>Últimos 30 dias</option>
+            <option value="mes" {{ 'selected' if filters.periodo == 'mes' else '' }}>Este mês</option>
+            <option value="mes-anterior" {{ 'selected' if filters.periodo == 'mes-anterior' else '' }}>Mês anterior</option>
+          </select>
+          <select name="tecnico" aria-label="Filtrar por técnico" data-os-filter>
+            <option value="">Todos os técnicos</option>
+            {% for tecnico in tecnicos %}<option value="{{ tecnico.idResponsavelTecnico }}" {{ 'selected' if filters.tecnico|string == tecnico.idResponsavelTecnico|string else '' }}>{{ tecnico.nome }}</option>{% endfor %}
+          </select>
+          <select name="pagamento" aria-label="Filtrar por pagamento" data-os-filter>
+            <option value="">Todas as situações financeiras</option>
+            <option value="pendente" {{ 'selected' if filters.pagamento == 'pendente' else '' }}>Pendente</option>
+            <option value="parcial" {{ 'selected' if filters.pagamento == 'parcial' else '' }}>Parcialmente pago</option>
+            <option value="pago" {{ 'selected' if filters.pagamento == 'pago' else '' }}>Pago</option>
+          </select>
+          <div class="os-filter-actions">
+            <button class="btn-ghost" id="os-clear-filters" type="button">Limpar</button>
+          </div>
+        </form>
+          </section>
+
+          <section class="panel os-list-panel">
+        <div class="os-section-heading">
+          <div><h2>Ordens recentes</h2><small id="os-page-summary">Página {{ filters.page }} de {{ pages }} · {{ filters.per_page }} registros por página</small></div>
+          <div class="os-list-links"><a href="{{ url_for('clientes') }}">Clientes</a><span>·</span><a href="{{ url_for('relatorios') }}">Relatórios</a></div>
+        </div>
+        <div class="os-table-wrap os-table-view">
+          <table>
+            <thead><tr><th>Nº OS</th><th>Data</th><th>Cliente</th><th>Moto / placa</th><th>Serviço</th><th>Técnico</th><th>Status</th><th>Total</th><th>Pagamento</th><th>Ações</th></tr></thead>
+            <tbody id="os-table-body">
+              {% for o in oss %}
+              {% set pago = o.pago|float %}
+              {% set total_os = o.valorTotal|float %}
+              <tr>
+                <td><strong>{{ o.numeroOS }}</strong><small class="os-row-meta">#{{ o.idOrdemServico }}</small></td>
+                <td class="nowrap">{{ o.dataAbertura|dmy }}</td>
+                <td><strong>{{ o.cliente }}</strong><small class="os-row-meta">{{ o.telefone or 'Sem telefone' }}</small></td>
+                <td><strong>{{ (o.marca or '') ~ ' ' ~ (o.modelo or '') }}</strong><small class="os-row-meta">{{ o.placa or 'Sem placa' }}</small></td>
+                <td class="os-service-cell">{{ o.servicos or 'Sem serviço registrado' }}</td>
+                <td>{{ o.tecnico or 'Não definido' }}</td>
+                <td><span class="os-status" style="--status-color: {{ o.status_cor or '#6b7280' }}">{{ o.status|replace('Aprovacao', 'Aprovação')|replace('Execucao', 'Execução')|replace('Peca', 'Peça')|replace('Concluida', 'Concluída') }}</span></td>
+                <td class="nowrap"><strong>{{ o.valorTotal|brl }}</strong></td>
+                <td><span class="os-payment {{ 'is-paid' if total_os > 0 and pago >= total_os else 'is-partial' if pago > 0 else '' }}">{{ 'Pago' if total_os > 0 and pago >= total_os else 'Parcial' if pago > 0 else 'Pendente' }}</span></td>
+                <td><div class="tbl-actions"><a class="icon-btn" title="Ver detalhes da OS" href="{{ url_for('ordem_servico_detalhe', oid=o.idOrdemServico) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-eye"/></svg></a><a class="icon-btn" title="Abrir PDF da OS" href="{{ url_for('os_pdf', oid=o.idOrdemServico) }}" target="_blank"><svg class="ic ic-sm"><use href="{{ sprite }}#i-doc"/></svg></a><a class="icon-btn" title="Ver cliente" href="{{ url_for('cliente_ver', cid=o.idCliente) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-user"/></svg></a></div></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="10" class="os-empty">Nenhuma ordem encontrada com os filtros selecionados.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="os-cards-view" id="os-cards-body">
+          {% for o in oss %}
+          {% set pago = o.pago|float %}{% set total_os = o.valorTotal|float %}
+          <article class="os-mobile-card">
+            <div class="os-mobile-card-top"><strong>{{ o.numeroOS }}</strong><span class="os-status" style="--status-color: {{ o.status_cor or '#6b7280' }}">{{ o.status|replace('Aprovacao', 'Aprovação')|replace('Execucao', 'Execução')|replace('Peca', 'Peça')|replace('Concluida', 'Concluída') }}</span></div>
+            <h3>{{ o.cliente }}</h3><p>{{ (o.marca or '') ~ ' ' ~ (o.modelo or '') }} · {{ o.placa or 'Sem placa' }}</p>
+            <div class="os-mobile-card-grid"><span><small>Data</small>{{ o.dataAbertura|dmy }}</span><span><small>Total</small>{{ o.valorTotal|brl }}</span><span><small>Técnico</small>{{ o.tecnico or 'Não definido' }}</span><span><small>Pagamento</small>{{ 'Pago' if total_os > 0 and pago >= total_os else 'Parcial' if pago > 0 else 'Pendente' }}</span></div>
+            <div class="os-mobile-card-actions"><a class="btn-ghost" href="{{ url_for('cliente_ver', cid=o.idCliente) }}">Cliente</a><a class="btn" href="{{ url_for('ordem_servico_detalhe', oid=o.idOrdemServico) }}">Ver OS</a></div>
+          </article>
+          {% else %}<div class="os-empty">Nenhuma ordem encontrada com os filtros selecionados.</div>{% endfor %}
+        </div>
+        <div class="os-pagination" id="os-pagination">
+          {% if filters.page > 1 %}<button class="btn-ghost" type="button" data-os-page="{{ filters.page - 1 }}">← Anterior</button>{% else %}<span></span>{% endif %}
+          <strong>Página {{ filters.page }} de {{ pages }}</strong>
+          {% if filters.page < pages %}<button class="btn-ghost" type="button" data-os-page="{{ filters.page + 1 }}">Próxima →</button>{% else %}<span></span>{% endif %}
+        </div>
+          </section>
+        </div>
+      </div>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>

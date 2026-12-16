@@ -1,0 +1,43 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% include "toolbar_vw.html" %}
+    <div class="content">
+      <div class="panel">
+        <h3>{{ 'Adicionar contato' if not t else 'Editar contato' }}</h3>
+        <form method="post" action="{{ url_for('contato_criar', cid=cid) if not t else url_for('contato_atualizar', tid=t.idContato) }}">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nome">Nome *</label>
+              <input type="text" id="nome" name="nome" maxlength="100" required value="{{ t.nome if t else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="parentesco">Parentesco</label>
+              <input type="text" id="parentesco" name="parentesco" maxlength="50" placeholder="Ex: Esposa, Filho, Amigo" value="{{ t.parentesco if t else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="telefone">Telefone</label>
+              <input type="text" id="telefone" name="telefone" maxlength="20" value="{{ t.telefone if t else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="whatsapp">WhatsApp</label>
+              <input type="text" id="whatsapp" name="whatsapp" maxlength="20" value="{{ t.whatsapp if t else '' }}">
+            </div>
+            <div class="form-group full">
+              <label for="email">E-mail</label>
+              <input type="email" id="email" name="email" maxlength="100" value="{{ t.email if t else '' }}">
+            </div>
+            <div class="form-actions">
+              <a class="btn-ghost" href="{{ url_for('cliente_ver', cid=cid if not t else t.idCliente) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-back"/></svg>Voltar</a>
+              <button class="btn" type="submit">{{ 'Adicionar' if not t else 'Salvar' }}</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>

@@ -1,0 +1,24 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+body { min-height: 100vh; background: linear-gradient(135deg, #1e3a8a, #3b82f6); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.container { width: 100%; max-width: 420px; }
+.card { background: #fff; border-radius: 16px; padding: 36px 32px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.brand { text-align: center; margin-bottom: 24px; }
+.logo { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 16px; background: linear-gradient(135deg,#1e3a8a,#3b82f6); color: #fff; font-weight: 800; font-size: 22px; display: flex; align-items: center; justify-content: center; }
+.brand h1 { font-size: 24px; color: #111827; }
+.brand p { font-size: 13px; color: #6b7280; margin-top: 6px; }
+.brand code, .hint code { background: #eef2ff; color: #3730a3; padding: 1px 6px; border-radius: 6px; font-size: 12px; }
+label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin: 14px 0 6px; }
+input[type=text], input[type=password] { width: 100%; padding: 12px 14px; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 15px; outline: none; transition: .2s; }
+input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+.pass-wrap { position: relative; }
+.pass-wrap button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: none; cursor: pointer; font-size: 18px; }
+.btn { width: 100%; margin-top: 22px; padding: 13px; border: none; border-radius: 10px; background: linear-gradient(135deg,#1e3a8a,#3b82f6); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; transition: .2s; }
+.btn:hover { opacity: .92; transform: translateY(-1px); }
+.alert { padding: 11px 14px; border-radius: 10px; font-size: 13.5px; margin-bottom: 14px; }
+.alert.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.alert.success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+.hint { margin-top: 20px; text-align: center; font-size: 12px; color: #9ca3af; }
+/* dashboard */
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.topbar a { text-decoration: none; background: #ef4444; color: #fff; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.info { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; font-size: 14px; color: #334155; line-height: 1.9; }

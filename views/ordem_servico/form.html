@@ -1,0 +1,192 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% with notoolbar=true %}{% include "toolbar_vw.html" %}{% endwith %}
+    <div class="content os-form-page">
+      <section class="os-form-heading">
+        <div>
+          <span class="os-eyebrow">Conect Oficina / Operação</span>
+          <h1>Nova Ordem de Serviço</h1>
+        </div>
+        <a class="btn-ghost" href="{{ url_for('ordem_servico') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-back"/></svg>Voltar para OS</a>
+      </section>
+
+      <div class="os-form-layout">
+        <section class="panel">
+          <div class="os-form-section-title"><span class="os-form-step">1</span><div><h2>Cliente e motocicleta</h2><small>Vincule a OS aos cadastros existentes.</small></div></div>
+          <form method="post" action="{{ url_for('ordem_servico_nova') }}">
+             <div class="form-grid os-form-grid">
+               {% set selected_client = namespace(item=None) %}
+               {% for item in clientes %}{% if form_data.idCliente|string == item.idCliente|string %}{% set selected_client.item = item %}{% endif %}{% endfor %}
+               <div class="form-group os-client-field">
+                 <label for="idCliente">Cliente *</label>
+                 <div class="os-autocomplete">
+                   <svg class="ic ic-sm"><use href="{{ sprite }}#i-search"/></svg>
+                   <input id="clienteBusca" type="search" value="{{ selected_client.item.nome if selected_client.item else '' }}{% if selected_client.item and selected_client.item.cpfCnpj %} · {{ selected_client.item.cpfCnpj }}{% endif %}" placeholder="Digite nome, CPF/CNPJ ou telefone" autocomplete="off" aria-autocomplete="list" aria-controls="clienteSugestoes">
+                   <input id="idCliente" type="hidden" name="idCliente" value="{{ form_data.idCliente }}" required>
+                   <div id="clienteSugestoes" class="os-autocomplete-results" role="listbox" hidden></div>
+                 </div>
+                 <small class="field-help" id="clienteSelecionado">{% if selected_client.item %}Cliente selecionado{% else %}Pesquise e selecione um cliente da lista.{% endif %}</small>
+               </div>
+               <div class="form-group">
+                 <label for="idVeiculo">Motocicleta *</label>
+                 <select id="idVeiculo" name="idVeiculo" required>
+                   <option value="">Selecione primeiro o cliente</option>
+                   {% for v in veiculos %}<option value="{{ v.idVeiculo }}" data-cliente="{{ v.idCliente }}" {{ 'selected' if form_data.idVeiculo|string == v.idVeiculo|string else '' }}>{{ v.marca or '' }} {{ v.modelo or '' }} · {{ v.placa }}{% if v.cliente %} · {{ v.cliente }}{% endif %}</option>{% endfor %}
+                 </select>
+                 <div class="os-vehicle-actions"><small class="field-help">As motos cadastradas do cliente aparecem aqui.</small><a id="novaMotoLink" class="os-inline-link" href="#" hidden>+ Cadastrar nova motocicleta</a></div>
+               </div>
+
+              <div class="os-form-section-title full"><span class="os-form-step">2</span><div><h2>Entrada e previsão</h2><small>Dados registrados no recebimento da motocicleta.</small></div></div>
+              <div class="form-group">
+                <label for="idResponsavelTecnico">Mecânico responsável</label>
+                <select id="idResponsavelTecnico" name="idResponsavelTecnico">
+                  <option value="">Definir depois</option>
+                  {% for t in tecnicos %}<option value="{{ t.idResponsavelTecnico }}" {{ 'selected' if form_data.idResponsavelTecnico|string == t.idResponsavelTecnico|string else '' }}>{{ t.nome }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="dataPrevisaoConclusao">Previsão de conclusão</label>
+                <input type="datetime-local" id="dataPrevisaoConclusao" name="dataPrevisaoConclusao" value="{{ form_data.dataPrevisaoConclusao }}">
+              </div>
+              <div class="form-group">
+                <label for="kmAbertura">Quilometragem na entrada</label>
+                <input type="number" id="kmAbertura" name="kmAbertura" min="0" max="9999999" value="{{ form_data.kmAbertura }}" placeholder="Ex.: 8450">
+              </div>
+              <div class="form-group">
+                <label for="tanqueCombustivel">Nível de combustível</label>
+                <select id="tanqueCombustivel" name="tanqueCombustivel">
+                  {% for value in ['Vazio', '1/4', '1/2', '3/4', 'Cheio'] %}<option value="{{ value }}" {{ 'selected' if form_data.tanqueCombustivel == value else '' }}>{{ value }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="prioridade">Prioridade</label>
+                <select id="prioridade" name="prioridade">
+                  {% for value in ['Baixa', 'Normal', 'Alta', 'Urgente'] %}<option value="{{ value }}" {{ 'selected' if form_data.prioridade == value else '' }}>{{ value }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="origemOS">Origem do atendimento</label>
+                <select id="origemOS" name="origemOS">
+                  {% for value in ['Walk-in', 'Telefone', 'WhatsApp', 'Site', 'Indicacao'] %}<option value="{{ value }}" {{ 'selected' if form_data.origemOS == value else '' }}>{{ value|replace('Indicacao', 'Indicação') }}</option>{% endfor %}
+                </select>
+              </div>
+
+              <div class="os-form-section-title full"><span class="os-form-step">3</span><div><h2>Diagnóstico inicial</h2><small>Registre a reclamação e as primeiras observações do atendimento.</small></div></div>
+              <div class="form-group full">
+                 <label for="reclamacao">Queixa/Solicitação do cliente</label>
+                <textarea id="reclamacao" name="reclamacao" rows="3" maxlength="2000" placeholder="O que o cliente relatou sobre a motocicleta?">{{ form_data.reclamacao }}</textarea>
+              </div>
+              <div class="form-group full">
+                <label for="laudoTecnico">Laudo ou diagnóstico técnico inicial</label>
+                <textarea id="laudoTecnico" name="laudoTecnico" rows="3" maxlength="4000" placeholder="Observações técnicas iniciais, se já houver.">{{ form_data.laudoTecnico }}</textarea>
+              </div>
+              <div class="form-group full">
+                <label for="observacao">Observações da entrada</label>
+                <textarea id="observacao" name="observacao" rows="3" maxlength="4000" placeholder="Acessórios, avarias aparentes, chaves ou outras informações.">{{ form_data.observacao }}</textarea>
+              </div>
+              <div class="form-actions full os-form-actions">
+                <a class="btn-ghost" href="{{ url_for('ordem_servico') }}">Cancelar</a>
+                <button class="btn" type="submit"><svg class="ic ic-sm"><use href="{{ sprite }}#i-check"/></svg>Abrir ordem de serviço</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+       </div>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>
+<script>
+(function () {
+  const clienteBusca = document.getElementById('clienteBusca');
+  const clienteId = document.getElementById('idCliente');
+  const clienteSugestoes = document.getElementById('clienteSugestoes');
+  const clienteSelecionado = document.getElementById('clienteSelecionado');
+  const veiculo = document.getElementById('idVeiculo');
+  const initial = veiculo.value;
+  const novaMotoLink = document.getElementById('novaMotoLink');
+  let searchTimer;
+  let selectedClient = clienteId.value;
+  function escapeHtml(value) {
+    return String(value || '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+  }
+  function vehicleLabel(item) {
+    return [item.marca, item.modelo].filter(Boolean).join(' ') + (item.placa ? ' · ' + item.placa : '');
+  }
+  function renderSuggestions(items) {
+    clienteSugestoes.innerHTML = items.map(item => {
+      const contact = [item.cpfCnpj, item.telefone].filter(Boolean).join(' · ');
+      return '<button type="button" class="os-autocomplete-option" data-client-id="' + escapeHtml(item.idCliente) + '"><strong>' + escapeHtml(item.nome) + '</strong><small>' + escapeHtml(contact || 'Sem documento ou telefone') + '</small></button>';
+    }).join('');
+    clienteSugestoes.hidden = !items.length;
+    clienteSugestoes.querySelectorAll('[data-client-id]').forEach(button => {
+      button.addEventListener('click', () => {
+        const item = items.find(client => String(client.idCliente) === button.dataset.clientId);
+        if (item) selectClient(item);
+      });
+    });
+  }
+  function selectClient(item) {
+    selectedClient = String(item.idCliente);
+    clienteId.value = selectedClient;
+    clienteBusca.value = item.nome + (item.cpfCnpj ? ' · ' + item.cpfCnpj : '');
+    clienteBusca.setCustomValidity('');
+    clienteSelecionado.textContent = 'Cliente selecionado';
+    clienteSugestoes.hidden = true;
+    filterVehicles();
+  }
+  async function searchClients() {
+    const query = clienteBusca.value.trim();
+    if (query.length < 2) { clienteSugestoes.hidden = true; return; }
+    try {
+      const response = await fetch('/api/clientes/busca?q=' + encodeURIComponent(query), { headers: { Accept: 'application/json' } });
+      const data = await response.json();
+      renderSuggestions(data.items || []);
+    } catch (error) {
+      clienteSugestoes.hidden = true;
+    }
+  }
+  clienteBusca.addEventListener('input', () => {
+    if (clienteBusca.value !== (clienteBusca.dataset.selectedLabel || '')) {
+      clienteId.value = '';
+      selectedClient = '';
+      clienteSelecionado.textContent = 'Pesquise e selecione um cliente da lista.';
+      filterVehicles();
+    }
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(searchClients, 220);
+  });
+  clienteBusca.addEventListener('focus', searchClients);
+  document.addEventListener('click', event => {
+    if (!clienteBusca.closest('.os-autocomplete').contains(event.target)) clienteSugestoes.hidden = true;
+  });
+  function filterVehicles() {
+    const currentClient = clienteId.value;
+    let hasSelected = false;
+    Array.from(veiculo.options).forEach((option, index) => {
+      if (index === 0) { option.hidden = false; return; }
+      const visible = !!currentClient && option.dataset.cliente === currentClient;
+      option.hidden = !visible;
+      if (!visible && option.selected) option.selected = false;
+      if (visible && option.value === (initial || '{{ form_data.idVeiculo }}')) hasSelected = true;
+    });
+    if (!hasSelected) veiculo.value = '';
+    novaMotoLink.hidden = !currentClient;
+    if (currentClient) novaMotoLink.href = '/clientes/' + currentClient + '/veiculos/novo?return_to=/ordem-servico/nova';
+  }
+  document.querySelector('form[action="{{ url_for('ordem_servico_nova') }}"]').addEventListener('submit', event => {
+    if (!clienteId.value) {
+      clienteBusca.setCustomValidity('Selecione um cliente da lista.');
+      clienteBusca.reportValidity();
+      event.preventDefault();
+    }
+  });
+  clienteBusca.dataset.selectedLabel = clienteBusca.value;
+  filterVehicles();
+})();
+</script>

@@ -1,0 +1,40 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% include "toolbar_vw.html" %}
+    <div class="content">
+      <div class="panel">
+        <h3>Clientes cadastrados</h3>
+        <table id="tblUsuarios">
+          <thead><tr><th>ID</th><th>Nome</th><th>CPF/CNPJ</th><th>E-mail</th><th>Telefone / WhatsApp</th><th>Status</th><th style="text-align:right;">Ações</th></tr></thead>
+          <tbody>
+            {% for c in clientes %}
+            <tr>
+              <td>{{ c.idCliente }}</td>
+              <td><strong>{{ c.nome }}</strong></td>
+              <td>{{ c.cpfCnpj or "—" }}</td>
+              <td>{{ c.email|display_value }}</td>
+              <td>{{ c.telefone|display_value }}{% if c.whatsapp|display_value != '—' %}<br><span style="color:#6b7280;font-size:12.5px;">Whats: {{ c.whatsapp|display_value }}</span>{% endif %}</td>
+              <td>
+                {% if c.ativo %}<span class="badge on">Ativo</span>
+                {% else %}<span class="badge off">Inativo</span>{% endif %}
+              </td>
+              <td>
+                <div class="tbl-actions">
+                  <a class="icon-btn" title="Ver" href="{{ url_for('cliente_ver', cid=c.idCliente) }}"><svg class="ic"><use href="{{ sprite }}#i-eye"/></svg></a>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="text-align:center;color:#6b7280;">Nenhum cliente encontrado.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>

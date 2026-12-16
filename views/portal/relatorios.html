@@ -1,0 +1,100 @@
+{% extends "views/portal/base.html" %}
+{% block portal_content %}
+<div class="reports-hero">
+  <div class="reports-hero-copy">
+    <span class="portal-kicker">Central de histórico</span>
+    <h1>Seu histórico de manutenção</h1>
+    <p>Acompanhe tudo o que foi feito nas suas motos, com serviços, peças e quilometragem.</p>
+  </div>
+  <div class="portal-actions">
+    <a class="portal-btn reports-pdf-button" href="{{ url_for('portal_relatorio_completo_pdf', veiculo=sel) }}" target="_blank" rel="noopener"><svg class="ic ic-sm"><use href="{{ sprite }}#i-doc"/></svg><span>Histórico de atendimento</span></a>
+    <a class="portal-btn-ghost reports-pdf-button" href="{{ url_for('portal_relatorio_servicos_pdf', veiculo=sel) }}" target="_blank" rel="noopener"><svg class="ic ic-sm"><use href="{{ sprite }}#i-wrench"/></svg><span>Histórico de serviços</span></a>
+    <small>Escolha o tipo de PDF que deseja imprimir</small>
+  </div>
+</div>
+
+<div class="reports-filter-card">
+  <div class="reports-filter-icon"><svg class="ic"><use href="{{ sprite }}#i-moto"/></svg></div>
+  <div class="reports-filter-copy">
+    <span class="reports-label">Filtrar histórico</span>
+    <strong>Escolha uma moto para ver os detalhes</strong>
+    <form method="get" action="{{ url_for('portal_relatorios') }}">
+      <label class="sr-only" for="f_veiculo">Veículo</label>
+      <select id="f_veiculo" name="veiculo" onchange="this.form.submit()">
+        <option value="todos" {{ 'selected' if sel == 'todos' else '' }}>Todos os meus veículos</option>
+        {% for v in veiculos %}
+        <option value="{{ v.idVeiculo }}" {{ 'selected' if sel == (v.idVeiculo|string) else '' }}>{{ v.marca or '' }} {{ v.modelo or '' }} · {{ v.placa or 'Sem placa' }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+  <span class="reports-filter-status"><svg class="ic ic-sm"><use href="{{ sprite }}#i-check"/></svg> Atualizado</span>
+</div>
+
+<div class="reports-summary">
+  <div class="reports-summary-card">
+    <span class="reports-summary-icon red"><svg class="ic"><use href="{{ sprite }}#i-user"/></svg></span>
+    <span><small>Cliente</small><strong>{{ c.nome }}</strong></span>
+  </div>
+  <div class="reports-summary-card">
+    <span class="reports-summary-icon blue"><svg class="ic"><use href="{{ sprite }}#i-home"/></svg></span>
+    <span><small>Oficina responsável</small><strong>{{ emp.nomeFantasia or emp.razaoSocial or 'Conect Oficina' }}</strong></span>
+  </div>
+  <div class="reports-summary-card">
+    <span class="reports-summary-icon purple"><svg class="ic"><use href="{{ sprite }}#i-moto"/></svg></span>
+    <span><small>Motos no filtro</small><strong>{{ blocos|length }}</strong></span>
+  </div>
+  <div class="reports-summary-card">
+    <span class="reports-summary-icon amber"><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg></span>
+    <span><small>Manutenções listadas</small><strong>{{ blocos|map(attribute='oss')|map('length')|sum }}</strong></span>
+  </div>
+</div>
+
+{% for b in blocos %}
+<section class="report-vehicle-card">
+  <header class="report-vehicle-head">
+    <div class="report-vehicle-title">
+      <span class="report-vehicle-icon"><svg class="ic"><use href="{{ sprite }}#i-moto"/></svg></span>
+      <div>
+        <span class="reports-label">Veículo</span>
+        <h2>{{ b.veiculo.marca or '' }} {{ b.veiculo.modelo or 'Motocicleta' }}</h2>
+        <div class="report-vehicle-meta"><span class="report-plate">{{ b.veiculo.placa or 'Sem placa' }}</span><span>{{ b.veiculo.anoFabricacao or 'Ano não informado' }}</span><span>{{ b.veiculo.cor or 'Cor não informada' }}</span></div>
+      </div>
+    </div>
+    <div class="report-vehicle-actions">
+      <a class="report-vehicle-pdf" href="{{ url_for('portal_relatorio_completo_pdf', veiculo=b.veiculo.idVeiculo) }}" target="_blank" rel="noopener"><svg class="ic ic-sm"><use href="{{ sprite }}#i-doc"/></svg> Atendimento</a>
+      <a class="report-vehicle-pdf report-service-link" href="{{ url_for('portal_relatorio_servicos_pdf', veiculo=b.veiculo.idVeiculo) }}" target="_blank" rel="noopener"><svg class="ic ic-sm"><use href="{{ sprite }}#i-wrench"/></svg> Serviços</a>
+    </div>
+  </header>
+  <div class="report-vehicle-km"><span><svg class="ic ic-sm"><use href="{{ sprite }}#i-chart"/></svg> Última quilometragem registrada</span><strong>{{ b.km_ultima or '—' }} <small>km</small></strong></div>
+  <div class="report-history">
+    {% for o in b.oss %}
+    {% set status_text = (o.status or 'Status não informado')|portal_texto %}
+    {% set status_lower = status_text|lower %}
+    <article class="report-maintenance">
+      <div class="report-timeline"><span></span></div>
+      <div class="report-maintenance-body">
+        <div class="report-maintenance-top">
+          <div class="report-maintenance-id"><strong>{{ o.numeroOS }}</strong><span class="portal-status {{ 'success' if ('entreg' in status_lower or 'conclu' in status_lower) else ('danger' if 'cancel' in status_lower else 'pending') }}">{{ status_text }}</span></div>
+          <a class="report-maintenance-pdf" href="{{ url_for('portal_manutencao_pdf', oid=o.idOrdemServico) }}" target="_blank" rel="noopener"><svg class="ic ic-sm"><use href="{{ sprite }}#i-doc"/></svg> Ver PDF</a>
+        </div>
+        <div class="report-maintenance-facts"><span><svg class="ic ic-sm"><use href="{{ sprite }}#i-cal"/></svg>{{ o.dataAbertura|dmy }}</span><span><svg class="ic ic-sm"><use href="{{ sprite }}#i-box"/></svg>{{ o.valorTotal|brl }}</span><span><svg class="ic ic-sm"><use href="{{ sprite }}#i-chart"/></svg>{{ o.kmAtual or o.kmAbertura or '—' }} km</span></div>
+        {% if o.servicos or o.pecas %}
+        <div class="report-maintenance-details">
+          {% if o.servicos %}<div><span class="report-detail-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-wrench"/></svg> Serviços realizados</span><p>{{ o.servicos|map(attribute='descricao')|join('; ') }}</p></div>{% endif %}
+          {% if o.pecas %}<div><span class="report-detail-label"><svg class="ic ic-sm"><use href="{{ sprite }}#i-check"/></svg> Peças trocadas</span><p>{{ o.pecas|map(attribute='descricao')|join('; ') }}</p></div>{% endif %}
+        </div>
+        {% else %}
+        <p class="report-maintenance-empty">Nenhum serviço ou peça foi registrado nesta manutenção.</p>
+        {% endif %}
+      </div>
+    </article>
+    {% else %}
+    <div class="report-empty"><span><svg class="ic"><use href="{{ sprite }}#i-check"/></svg></span><strong>Nenhuma manutenção registrada</strong><p>Quando sua moto passar pela oficina, o histórico aparecerá aqui.</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<div class="report-empty report-empty-page"><span><svg class="ic"><use href="{{ sprite }}#i-moto"/></svg></span><strong>Nenhum veículo encontrado</strong><p>Cadastre uma moto para começar a acompanhar seu histórico.</p></div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+{% set logo = url_for('static', filename='img/logo-motoos.png') %}
+<div class="login-wrap">
+  <!-- Painel esquerdo (mesmo design do login da oficina) -->
+  <div class="hero">
+    <div class="hero-top">
+      <img class="hero-logo" src="{{ logo }}" alt="Conect Oficina">
+      <div class="brand-logo">Conect<span>Oficina</span></div>
+      <div class="brand-sub">PORTAL DO CLIENTE — MINHA MOTO</div>
+      <div class="brand-bar"></div>
+      <p class="lead">Acompanhe sua moto<br>em <b>tempo real.</b></p>
+      <ul>
+        <li><svg class="ic"><use href="{{ sprite }}#i-doc"/></svg>Ordens de serviço e status</li>
+        <li><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Orçamentos para aprovação</li>
+        <li><svg class="ic"><use href="{{ sprite }}#i-bell"/></svg>Histórico de manutenção</li>
+      </ul>
+    </div>
+    <div class="hero-bike-motion">
+      <img class="hero-bike" src="{{ url_for('static', filename='img/moto-sozinha.png') }}" alt="Motocicleta esportiva">
+    </div>
+    <div class="hero-foot">Sua moto em dia.<br>Sem ligar na oficina.</div>
+  </div>
+
+  <!-- Card de login (mesmo design do login da oficina) -->
+  <div class="login-side">
+    <div class="login-card">
+      <img class="card-logo" src="{{ logo }}" alt="Conect Oficina">
+      <h1>Portal <span>Minha Moto</span></h1>
+      <p class="sub">Digite seu CPF/CNPJ para entrar</p>
+
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}
+          <div class="alert {{ cat }}">{{ m }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form action="{{ url_for('portal_entrar') }}" method="POST" autocomplete="off">
+        <div class="field">
+          <span class="icon"><svg class="ic"><use href="{{ sprite }}#i-user"/></svg></span>
+          <input type="text" name="cpf" placeholder="CPF / CNPJ"
+                 inputmode="numeric" maxlength="20" required autofocus>
+        </div>
+        <button class="btn-red" type="submit"><svg class="ic"><use href="{{ sprite }}#i-arrow"/></svg>&nbsp;&nbsp;ENTRAR</button>
+      </form>
+
+      <div class="login-foot">
+        <a class="link" href="{{ url_for('login') }}">Sou funcionário — ir para o login da oficina</a><br><br>
+        <strong style="color:#14161a;">Conect Oficina</strong> — Portal do cliente<br>© 2026
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

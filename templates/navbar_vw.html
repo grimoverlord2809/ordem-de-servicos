@@ -1,0 +1,66 @@
+<header class="navbar topbar-new">
+  <nav class="crumbs">
+    <a href="{{ url_for('dashboard') }}" title="Início"><svg class="ic ic-sm"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-home"/></svg></a>
+    {% if crumbs %}
+      {% for label, link in crumbs %}
+      <span class="sep">›</span>
+      {% if link %}<a href="{{ link }}">{{ label }}</a>{% else %}<span class="here">{{ label }}</span>{% endif %}
+      {% endfor %}
+    {% else %}
+      <span class="sep">›</span><span class="here">{{ page_title or '' }}</span>
+    {% endif %}
+  </nav>
+  {% if active not in ['clientes', 'usuarios'] %}
+  <form class="globalsearch" method="get" action="{{ url_for('clientes') }}">
+    <svg class="ic ic-sm"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-search"/></svg>
+    <input type="text" name="q" placeholder="Buscar cliente, e-mail, telefone ou placa...">
+    <button class="btn" type="submit">Buscar</button>
+  </form>
+  {% endif %}
+  <div class="topuser">
+    <button class="bell" title="Ordens em aberto" onclick="location.href='{{ url_for('relatorios') }}'">
+      <svg class="ic"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-bell"/></svg>
+      {% if notif_count %}<span class="dot">{{ notif_count }}</span>{% endif %}
+    </button>
+    <div class="user-menu">
+      <button class="user-menu-toggle" type="button" aria-expanded="false" aria-haspopup="true" title="Abrir menu do usuário">
+        <span class="avatar-xs">{{ (session.get('nome') or '?')|iniciais }}</span>
+        <span class="uinfo"><b>{{ session.get("nome", "") }}</b><small>{{ session.get("login", "") }}</small></span>
+        <svg class="ic ic-xs menu-chevron" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-chevron-down"/></svg>
+      </button>
+      <div class="user-dropdown" role="menu">
+        <div class="user-dropdown-head">
+          <span class="avatar-dropdown">{{ (session.get('nome') or '?')|iniciais }}</span>
+          <span class="dropdown-user-info">
+            <b>{{ session.get("nome", "") }}</b>
+            <small>{{ session.get("login", "") }}</small>
+            <span class="user-status">Online</span>
+          </span>
+        </div>
+        <div class="user-dropdown-divider"></div>
+        <a href="{{ url_for('perfil') }}" role="menuitem">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-user"/></svg>
+          Meu perfil
+        </a>
+        <button class="dropdown-item" type="button" title="Configurações em breve">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-gear"/></svg>
+          Configurações
+        </button>
+        <a href="{{ url_for('mudar_senha') }}" role="menuitem">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-key"/></svg>
+          Alterar senha
+        </a>
+        <button class="dropdown-item" type="button" aria-haspopup="true" aria-expanded="false" title="Escolher tema">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-moon"/></svg>
+          Tema
+          <svg class="ic ic-xs item-chevron" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-chevron-right"/></svg>
+        </button>
+        <div class="user-dropdown-divider"></div>
+        <a class="danger" href="{{ url_for('logout') }}" role="menuitem">
+          <svg class="ic ic-sm" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-logout"/></svg>
+          Sair
+        </a>
+      </div>
+    </div>
+  </div>
+</header>

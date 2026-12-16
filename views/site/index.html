@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conect Oficina | Gestão para Oficinas de Motos – OS, Orçamentos e Portal do Cliente</title>
+    <meta name="description" content="Sistema de gestão para oficinas de motos: ordens de serviço com numeração automática, orçamentos com aprovação pelo cliente, estoque, relatórios em PDF e portal do cliente em tempo real.">
+    <meta name="keywords" content="gestão oficina motos, sistema oficina mecânica, ordem de serviço moto, orçamento oficina, portal do cliente, controle estoque peças, relatório manutenção moto, software oficina Teresina">
+    <meta name="author" content="Conect Oficina">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#101216">
+    <link rel="canonical" href="https://conect-oficina.poderdigital.xyz/">
+    <link rel="icon" type="image/png" href="/static/img/logo-motoos.png">
+    <link rel="apple-touch-icon" href="/static/img/logo-motoos.png">
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="Conect Oficina">
+    <meta property="og:title" content="Conect Oficina | Gestão para Oficinas de Motos">
+    <meta property="og:description" content="OS com numeração automática, orçamentos aprovados pelo cliente, estoque, PDF e portal do cliente em tempo real. Sua oficina organizada do atendimento à entrega.">
+    <meta property="og:url" content="https://conect-oficina.poderdigital.xyz/">
+    <meta property="og:image" content="https://conect-oficina.poderdigital.xyz/static/img/logo-motoos.png">
+    <meta property="og:image:width" content="1774">
+    <meta property="og:image:height" content="887">
+    <meta property="og:image:alt" content="Conect Oficina – Gestão de Ordens de Serviço para oficinas de motos">
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Conect Oficina | Gestão para Oficinas de Motos">
+    <meta name="twitter:description" content="Ordens de serviço, orçamentos com aprovação, estoque, relatórios em PDF e portal do cliente.">
+    <meta name="twitter:image" content="https://conect-oficina.poderdigital.xyz/static/img/logo-motoos.png">
+    <meta name="twitter:image:alt" content="Conect Oficina – Gestão de Ordens de Serviço">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="application/ld+json">
+    {"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Conect Oficina", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "url": "https://conect-oficina.poderdigital.xyz/", "image": "https://conect-oficina.poderdigital.xyz/static/img/logo-motoos.png", "description": "Sistema de gestão para oficinas de motos: ordens de serviço, orçamentos, estoque, relatórios em PDF e portal do cliente.", "offers": {"@type": "Offer", "price": "79", "priceCurrency": "BRL"}}, {"@type": "Organization", "name": "Conect Oficina", "url": "https://conect-oficina.poderdigital.xyz/", "logo": "https://conect-oficina.poderdigital.xyz/static/img/logo-motoos.png", "email": "contato@conectoficina.com.br", "address": {"@type": "PostalAddress", "addressLocality": "Teresina", "addressRegion": "PI", "addressCountry": "BR"}}]}
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        .site-page {
+            background: #f4f6f8;
+            color: #16191f;
+            font-family: "Inter", -apple-system, "Segoe UI", Arial, sans-serif;
+            letter-spacing: -.01em;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .site-page h1,
+        .site-page h2,
+        .site-page h3,
+        .site-page .site-logo,
+        .site-page .home-logo {
+            font-family: "Archivo", "Inter", -apple-system, "Segoe UI", sans-serif;
+            letter-spacing: -.03em;
+        }
+        .site-page strong { font-weight: 700; }
+        
+        /* ===== NAV SOLIDA DARK PREMIUM (sem glass) ===== */
+        .site-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px max(24px, calc((100vw - 1180px)/2));
+            background: #101216;
+            border-bottom: 1px solid #23262d;
+        }
+        .site-nav.scrolled {
+            box-shadow: 0 6px 20px rgba(0,0,0,.4);
+        }
+        
+        .site-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: -.8px;
+        }
+        .site-logo>span:last-child {
+            font-style: italic;
+        }
+        .site-logo>span:last-child span {
+            color: #FF4D5E;
+        }
+        .site-logo-badge {
+            width: 40px; height: 40px; flex: none;
+            display: grid; place-items: center;
+            border-radius: 10px;
+            background: #D90429;
+            overflow: hidden;
+        }
+        .site-logo-badge img { width: 28px; height: 28px; object-fit: contain; filter: brightness(0) invert(1); }
+        
+        .site-logo-mark {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: var(--red);
+            color: #fff;
+        }
+        
+        .site-logo-mark .ic {
+            width: 22px;
+            height: 22px;
+        }
+        
+        .site-logo-img {
+            height: 34px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
+        
+        .site-links {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+        
+        .site-links a.nav-link {
+            position: relative;
+            color: #c6ccd6;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 2px;
+            white-space: nowrap;
+        }
+        .site-links a.nav-link::after {
+            content: "";
+            position: absolute;
+            left: 0; right: 0; bottom: 2px;
+            height: 2px;
+            background: #D90429;
+            border-radius: 2px;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .2s ease;
+        }
+        .site-links a.nav-link:hover {
+            color: #fff;
+        }
+        .site-links a.nav-link:hover::after,
+        .site-links a.nav-link.active::after {
+            transform: scaleX(1);
+        }
+        .site-links a.nav-link.active {
+            color: #fff;
+        }
+        
+        .site-links .btn-enter {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            background: #D90429;
+            padding: 11px 24px;
+            border-radius: 10px;
+            transition: background .18s ease;
+        }
+        .site-links .btn-enter:hover {
+            background: #A90522;
+        }
+        .site-links .btn-enter .ic { width: 16px; height: 16px; }
+        /* mantém compat com .btn antigo */
+        .site-links .btn {
+            text-decoration: none;
+            font-size: 13px;
+            padding: 10px 18px;
+        }
+        
+        .site-burger {
+            display: none;
+            width: 40px;
+            height: 40px;
+            align-items: center;
+            justify-content: center;
+            background: #1a1d23;
+            border: 1px solid #2c313a;
+            border-radius: 10px;
+            color: #fff;
+            cursor: pointer;
+        }
+        .site-burger:hover { background: #23262d; }
+        
+        .site-burger .ic {
+            width: 19px;
+            height: 19px;
+        }
+        
+        .site-section {
+            padding: 88px max(24px, calc((100vw - 1180px)/2));
+            margin: 0 auto;
+        }
+        
+        .site-kicker {
+            color: var(--red);
+            font-weight: 900;
+            font-size: 12px;
+            letter-spacing: 2.4px;
+            text-transform: uppercase;
+        }
+        
+        .site-section h2 {
+            font-size: clamp(28px, 3vw, 38px);
+            letter-spacing: -1.2px;
+            font-weight: 760;
+            margin: 10px 0 10px;
+        }
+        
+        .site-section .sub {
+            color: #687180;
+            font-size: 15px;
+            line-height: 1.65;
+            max-width: 650px;
+        }
+        /* HOME */
+        
+        #home {
+            position: relative;
+            isolation: isolate;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(420px, .9fr);
+            gap: clamp(36px, 6vw, 88px);
+            align-items: center;
+            min-height: calc(100vh - 64px);
+            padding-top: 76px;
+            padding-bottom: 76px;
+            overflow: hidden;
+            background: #101216;
+            color: #fff;
+        }
+        
+        #home::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 0 42%;
+            z-index: -1;
+            opacity: .72;
+            background: linear-gradient(90deg, #101216 0%, rgba(16, 18, 22, .58) 25%, rgba(16, 18, 22, .12) 100%),
+            url("{{ url_for('static', filename='img/imagem-background-somente-fundo.png') }}") right center/cover no-repeat;
+        }
+        
+        #home::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 5px;
+            height: auto;
+            background: #D90429;
+            opacity: .9;
+        }
+        
+        .home-logo {
+            font-size: clamp(38px, 4.4vw, 58px);
+            font-weight: 900;
+            font-style: italic;
+            line-height: .95;
+            letter-spacing: -2.5px;
+        }
+
+        .home-logo span {
+            color: #FF4D5E;
+        }
+        
+        .home-sub {
+            letter-spacing: 3px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #aeb5c0;
+            margin-top: 12px;
+        }
+        
+        .home-bar {
+            width: 54px;
+            height: 4px;
+            background: #FF4D5E;
+            margin: 18px 0 20px;
+        }
+        
+        #home h1 {
+            max-width: 530px;
+            font-size: clamp(34px, 3.7vw, 50px);
+            line-height: 1.06;
+            letter-spacing: -1.7px;
+        }
+        
+        #home p.lead {
+            max-width: 560px;
+            font-size: 15px;
+            line-height: 1.65;
+            color: #c4cad4;
+            margin-top: 20px;
+        }
+        
+        .home-feats {
+            list-style: none;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            color: #e3e6eb;
+            font-size: 13.5px;
+        }
+        
+        .home-feats li,
+        .about-list li {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        
+        .home-feats .ic {
+            width: 17px;
+            height: 17px;
+            padding: 3px;
+            border-radius: 50%;
+            color: #fff;
+            background: var(--red);
+        }
+        
+        .home-cta {
+            display: flex;
+            gap: 10px;
+            margin-top: 26px;
+            flex-wrap: wrap;
+        }
+        
+        .home-cta .btn,
+        .home-cta .btn-ghost {
+            text-decoration: none;
+            padding: 13px 20px;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .home-cta .home-client-btn {
+            color: #fff;
+            background: transparent;
+            border-color: rgba(255, 255, 255, .42);
+        }
+        
+        .home-cta .home-client-btn:hover {
+            color: var(--ink);
+            background: #fff;
+            border-color: #fff;
+        }
+        
+        .home-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 28px;
+            row-gap: 0;
+            align-items: start;
+            min-width: 0;
+        }
+        
+        .home-visual {
+            position: relative;
+            grid-column: 1/-1;
+            min-height: 390px;
+            overflow: hidden;
+            border: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .18);
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+        
+        .home-visual::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            display: none;
+        }
+        
+        .visual-bike {
+            position: relative;
+            display: block;
+            width: min(100%, 590px);
+            max-width: none;
+            margin: 0 auto;
+            filter: drop-shadow(0 22px 25px rgba(0, 0, 0, .48));
+            transform: none;
+        }
+        
+        .visual-top,
+        .visual-copy,
+        .visual-metric {
+            position: absolute;
+            z-index: 1;
+        }
+        
+        .visual-top {
+            top: 20px;
+            left: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #e6e9ee;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+        
+        .visual-copy {
+            left: 22px;
+            bottom: 24px;
+            display: grid;
+            gap: 5px;
+            max-width: 220px;
+        }
+        
+        .visual-copy span {
+            color: #ff7780;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+        
+        .visual-copy strong {
+            font-size: 23px;
+            line-height: 1.08;
+            letter-spacing: -.8px;
+        }
+        
+        .visual-metric {
+            right: 22px;
+            bottom: 22px;
+            padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 7px;
+            background: rgba(10, 12, 16, .82);
+            color: #bfc5ce;
+            font-size: 11px;
+        }
+        
+        .visual-metric strong {
+            display: block;
+            color: #fff;
+            font-size: 16px;
+            margin-top: 2px;
+        }
+        
+        .home-card {
+            min-width: 0;
+            padding: 16px 14px 14px;
+            border-radius: 0;
+            color: #fff;
+            border: 0;
+            border-top: 1px solid rgba(255, 255, 255, .2);
+            background: rgba(16, 18, 22, .94);
+        }
+
+        .home-card + .home-card {
+            border-left: 1px solid rgba(255, 255, 255, .14);
+        }
+        
+        .home-card h3 {
+            font-size: 14px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .home-card h3 .ic {
+            color: #FF4D5E;
+            width: 17px;
+            height: 17px;
+        }
+        
+        .home-card p {
+            color: #aeb5c0;
+            font-size: 12.5px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        
+        .home-card .btn,
+        .home-card .btn-ghost {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            justify-content: flex-start;
+            text-decoration: none;
+            padding: 0;
+            font-size: 12px;
+            font-weight: 800;
+            color: #fff;
+            background: transparent;
+            border: 0;
+        }
+        .home-card .btn:hover,
+        .home-card .btn-ghost:hover { color: #FF4D5E; background: transparent; border: 0; }
+        .home-card .btn .ic,
+        .home-card .btn-ghost .ic { color: #FF4D5E; }
+        
+        .workshop-banner {
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(300px, .78fr) minmax(420px, 1.22fr);
+            min-height: 330px;
+            overflow: hidden;
+            padding: 0 max(24px, calc((100vw - 1180px)/2));
+            background: #171a20;
+            color: #fff;
+        }
+        
+        .workshop-banner::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 58%;
+            background: linear-gradient(110deg, rgba(225, 29, 46, .22), transparent 76%);
+            pointer-events: none;
+        }
+        
+        .workshop-banner-copy {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 54px 34px 54px 0;
+        }
+        
+        .workshop-banner .site-kicker {
+            color: #ff7780;
+        }
+        
+        .workshop-banner h2 {
+            max-width: 470px;
+            margin: 12px 0 13px;
+            font-size: clamp(28px, 3.2vw, 43px);
+            line-height: 1.03;
+            letter-spacing: -1.6px;
+        }
+        
+        .workshop-banner p {
+            max-width: 460px;
+            color: #c4cad4;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+        
+        .workshop-points {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px 16px;
+            margin-top: 21px;
+            color: #e6e9ee;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        
+        .workshop-points span {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        
+        .workshop-points .ic {
+            width: 16px;
+            height: 16px;
+            padding: 2px;
+            border-radius: 50%;
+            color: #fff;
+            background: var(--red);
+        }
+        
+        .workshop-banner-visual {
+            position: relative;
+            min-height: 330px;
+            overflow: hidden;
+            margin-right: max(-24px, calc((1180px - 100vw)/2));
+            border-left: 1px solid rgba(255, 255, 255, .12);
+        }
+        
+        .workshop-banner-visual::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, #171a20 0%, rgba(23, 26, 32, .2) 34%, rgba(23, 26, 32, .05) 100%), linear-gradient(0deg, rgba(12, 14, 18, .3), transparent 48%);
+        }
+        
+        .workshop-banner-visual img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            object-position: center;
+            opacity: .88;
+        }
+        
+        .workshop-stamp {
+            position: absolute;
+            right: 24px;
+            bottom: 22px;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 13px;
+            border: 1px solid rgba(255, 255, 255, .18);
+            border-radius: 11px;
+            background: rgba(10, 12, 16, .64);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        
+        .workshop-stamp .ic {
+            width: 18px;
+            height: 18px;
+            color: #ff7780;
+        }
+        /* SOBRE / SERVIÇOS */
+        
+        .svc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 13px;
+            margin-top: 30px;
+        }
+        
+        .svc-card {
+            background: #fff;
+            border: 1px solid #e5e8ed;
+            border-radius: 14px;
+            padding: 21px;
+            box-shadow: 0 8px 22px rgba(26, 32, 44, .04);
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+        
+        .svc-card:hover {
+            transform: translateY(-4px);
+            border-color: #f0a0a7;
+            box-shadow: 0 16px 30px rgba(26, 32, 44, .1);
+        }
+        
+        .svc-card .svc-ic {
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ffd1d5;
+            border-radius: 13px;
+            background: linear-gradient(145deg, #fff6f6, #ffe9eb);
+            color: var(--red);
+            box-shadow: 0 8px 16px rgba(225, 29, 46, .1);
+        }
+        
+        .svc-card .svc-ic .ic {
+            width: 24px;
+            height: 24px;
+            stroke-width: 2.4;
+        }
+        
+        .svc-card h3 {
+            font-size: 15px;
+            margin: 16px 0 7px;
+        }
+        
+        .svc-card p {
+            color: #6b7280;
+            font-size: 12.5px;
+            line-height: 1.55;
+        }
+        
+        .about-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin-top: 34px;
+            align-items: start;
+        }
+        
+        .about-split>div {
+            padding: 22px;
+            border: 1px solid #e5e8ed;
+            border-radius: 14px;
+            background: #fff;
+        }
+        
+        .about-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            color: #4b5563;
+            margin-top: 16px;
+            font-size: 13.5px;
+        }
+        
+        .about-list .ic {
+            width: 16px;
+            height: 16px;
+            color: var(--red);
+        }
+        /* PLANOS */
+        
+        #planos {
+            text-align: center;
+        }
+        
+        #planos .sub {
+            margin: 0 auto;
+        }
+        
+        .bill-toggle {
+            display: inline-flex;
+            background: #fff;
+            border: 1px solid #e2e5e9;
+            border-radius: 999px;
+            padding: 4px;
+            margin-top: 22px;
+            box-shadow: 0 5px 16px rgba(26, 32, 44, .06);
+        }
+        
+        .bill-toggle button {
+            border: none;
+            background: none;
+            color: #9ca3af;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 10px 26px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        
+        .bill-toggle button.active {
+            background: var(--red);
+            color: #fff;
+        }
+        
+        .bill-save {
+            font-size: 12px;
+            color: #168253;
+            font-weight: 800;
+            margin-top: 9px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .bill-save .ic {
+            width: 15px;
+            height: 15px;
+        }
+        
+        .plan-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 28px;
+            text-align: left;
+        }
+        
+        .plan-card {
+            background: #fff;
+            color: var(--ink);
+            border: 1px solid #e4e7ec;
+            border-radius: 16px;
+            padding: 27px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 12px 28px rgba(26, 32, 44, .05);
+        }
+        
+        .plan-card.featured {
+            border-color: var(--red);
+            box-shadow: 0 18px 36px rgba(225, 29, 46, .12);
+        }
+        
+        .plan-tag {
+            position: absolute;
+            top: -13px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--red);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 16px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        
+        .plan-card h3 {
+            font-size: 19px;
+        }
+        
+        .plan-card .plan-desc {
+            color: var(--muted);
+            font-size: 13.5px;
+            margin: 6px 0 14px;
+        }
+        
+        .plan-price {
+            font-size: 36px;
+            font-weight: 900;
+        }
+        
+        .plan-price small {
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--muted);
+        }
+        
+        .plan-card ul {
+            list-style: none;
+            margin: 16px 0 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 13px;
+            color: #374151;
+            flex: 1;
+        }
+        
+        .plan-card li {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+        
+        .plan-card li .plan-check {
+            width: 16px;
+            height: 16px;
+            flex: none;
+            margin-top: 1px;
+            padding: 3px;
+            border-radius: 50%;
+            color: #168253;
+            background: #e7f7ef;
+        }
+        
+        .plan-card .btn {
+            text-decoration: none;
+            display: flex;
+            justify-content: center;
+            padding: 13px;
+        }
+        
+        .plan-card .btn-ghost {
+            text-decoration: none;
+            display: flex;
+            justify-content: center;
+            padding: 13px;
+        }
+        /* TIME */
+        
+        #time .sub {
+            max-width: 640px;
+        }
+        
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 28px;
+        }
+        
+        .member {
+            background: #fff;
+            border: 1px solid #e5e8ed;
+            border-radius: 14px;
+            padding: 26px 18px;
+            text-align: center;
+            box-shadow: 0 8px 22px rgba(26, 32, 44, .04);
+            position: relative;
+            overflow: hidden;
+            transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+        }
+        
+        .member::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto;
+            height: 3px;
+            background: linear-gradient(90deg, var(--red), #ff7780);
+            opacity: 0;
+            transition: opacity .24s ease;
+        }
+        
+        .member:hover {
+            transform: translateY(-8px);
+            border-color: #f0a0a7;
+            box-shadow: 0 18px 34px rgba(225, 29, 46, .14);
+        }
+        
+        .member:hover::before {
+            opacity: 1;
+        }
+        
+        .avatar {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            margin: 0 auto 14px;
+            background: linear-gradient(135deg, var(--red), #7f1d1d);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 900;
+            color: #fff;
+            overflow: hidden;
+            position: relative;
+            transition: transform .24s ease, box-shadow .24s ease;
+        }
+        
+        .member:hover .avatar {
+            transform: scale(1.06);
+            box-shadow: 0 8px 18px rgba(225, 29, 46, .24);
+        }
+        
+        .avatar img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .member h3 {
+            font-size: 17px;
+            transition: color .24s ease;
+        }
+        
+        .member:hover h3 {
+            color: var(--red);
+        }
+        
+        .member p {
+            color: #9ca3af;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        /* SUPORTE */
+        
+        .sup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 28px;
+        }
+        
+        .sup-card {
+            background: #fff;
+            border: 1px solid #e5e8ed;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 8px 22px rgba(26, 32, 44, .04);
+        }
+        
+        .sup-card h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .sup-card h3 .ic,
+        .contact-card h3 .ic {
+            width: 18px;
+            height: 18px;
+            color: var(--red);
+        }
+        
+        .sup-card p,
+        .sup-card li {
+            color: #9ca3af;
+            font-size: 14px;
+        }
+        
+        .sup-card ul {
+            margin: 10px 0 0 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .faq {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .faq details {
+            background: #fff;
+            border: 1px solid #e5e8ed;
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+        
+        .faq summary {
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 15px;
+        }
+        
+        .faq p {
+            color: #9ca3af;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        /* CONTATOS */
+        
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 28px;
+        }
+        
+        .contact-card {
+            background: #fff;
+            color: var(--ink);
+            border-radius: 16px;
+            padding: 26px;
+        }
+        
+        .contact-card h3 {
+            font-size: 17px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .contact-card p {
+            font-size: 14px;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        
+        .contact-form label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin: 12px 0 6px;
+        }
+        
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        
+        .contact-form .btn {
+            margin-top: 16px;
+            width: 100%;
+            padding: 13px;
+            font-size: 15px;
+        }
+        
+        .form-ok {
+            display: none;
+            background: #ecfdf5;
+            color: #065f46;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 14px;
+            margin-top: 14px;
+        }
+        
+        .site-foot {
+            text-align: center;
+            padding: 24px;
+            color: #7b8491;
+            font-size: 12px;
+            border-top: 1px solid #dfe3e8;
+        }
+        
+        .site-foot strong {
+            color: #252a32;
+        }
+        
+        .whatsapp-float {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 80;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        
+        .whatsapp-message {
+            max-width: 0;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateX(8px);
+            white-space: nowrap;
+            padding: 0;
+            color: #173b28;
+            background: #fff;
+            border: 1px solid #d8ede0;
+            border-radius: 12px;
+            box-shadow: 0 10px 26px rgba(16, 64, 37, .14);
+            font-size: 13px;
+            font-weight: 750;
+            transition: max-width .28s ease, opacity .2s ease, transform .28s ease, padding .28s ease;
+        }
+        
+        .whatsapp-float.is-open .whatsapp-message {
+            max-width: 150px;
+            opacity: 1;
+            transform: translateX(0);
+            padding: 11px 14px;
+        }
+        
+        .whatsapp-button {
+            width: 56px;
+            height: 56px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: #fff;
+            background: #20bd63;
+            border: 4px solid #fff;
+            box-shadow: 0 9px 24px rgba(16, 117, 57, .3), 0 0 0 5px rgba(32, 189, 99, .12);
+            transition: transform .2s ease, background .2s ease;
+        }
+        
+        .whatsapp-button:hover {
+            transform: translateY(-3px) scale(1.04);
+            background: #159c50;
+        }
+        
+        .whatsapp-button .ic {
+            width: 25px;
+            height: 25px;
+            stroke-width: 2.4;
+        }
+        
+        @keyframes whatsappPulse {
+            0%,
+            100% {
+                box-shadow: 0 9px 24px rgba(16, 117, 57, .3), 0 0 0 5px rgba(32, 189, 99, .12);
+            }
+            50% {
+                box-shadow: 0 9px 24px rgba(16, 117, 57, .3), 0 0 0 10px rgba(32, 189, 99, .06);
+            }
+        }
+        
+        .whatsapp-button {
+            animation: whatsappPulse 2.4s ease-in-out 1;
+        }
+        
+        @media (max-width:900px) {
+            .site-nav {
+                padding: 10px 14px;
+            }
+            .site-burger {
+                display: inline-flex;
+            }
+            .site-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: #101216;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 2px;
+                padding: 10px 16px 16px;
+                border-bottom: 1px solid #23262d;
+            }
+            .site-links.open {
+                display: flex;
+            }
+            .site-links a.nav-link {
+                padding: 11px 4px;
+            }
+            .site-links a.nav-link::after { display: none; }
+            .site-links .btn-enter {
+                padding: 12px 14px;
+                justify-content: center;
+                margin-top: 6px;
+            }
+            .site-section {
+                padding: 62px 20px;
+            }
+            #home {
+                grid-template-columns: 1fr;
+                min-height: auto;
+                padding-top: 62px;
+                padding-bottom: 62px;
+            }
+            #home::before {
+                inset: 0;
+                opacity: .24;
+                background: linear-gradient(90deg, rgba(16,18,22,.94), rgba(16,18,22,.68)),
+                url("{{ url_for('static', filename='img/imagem-background-somente-fundo.png') }}") center/cover no-repeat;
+            }
+            .home-logo {
+                font-size: 42px;
+            }
+            #home h1 {
+                font-size: 38px;
+            }
+            .home-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+            .home-visual {
+                min-height: 340px;
+            }
+            .workshop-banner {
+                grid-template-columns: 1fr;
+            }
+            .workshop-banner-copy {
+                padding: 58px 0 36px;
+            }
+            .workshop-banner-visual {
+                min-height: 250px;
+                margin-right: -20px;
+                margin-left: -20px;
+                border-left: 0;
+                border-top: 1px solid rgba(255, 255, 255, .12);
+            }
+            .svc-grid,
+            .plan-grid,
+            .team-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .about-split,
+            .sup-grid,
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width:560px) {
+            .home-logo {
+                font-size: 39px;
+            }
+            #home h1 {
+                font-size: 34px;
+            }
+            .home-cards {
+                grid-template-columns: 1fr;
+            }
+            .home-visual {
+                min-height: 300px;
+            }
+            .workshop-banner-visual {
+                min-height: 210px;
+            }
+            .visual-bike {
+                right: auto;
+                bottom: auto;
+                width: 100%;
+            }
+            .visual-copy {
+                bottom: 18px;
+                max-width: 180px;
+            }
+            .visual-copy strong {
+                font-size: 19px;
+            }
+            .visual-metric {
+                right: 14px;
+                bottom: 15px;
+            }
+            .svc-grid,
+            .plan-grid,
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== MODAL ENTRAR (cliente x oficina) ===== */
+        .login-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-modal.is-open { display: flex; }
+        .login-modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 11, 13, .72);
+            backdrop-filter: blur(3px);
+        }
+        .login-modal-card {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            background: #fff;
+            border-radius: 18px;
+            padding: 26px 24px 20px;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, .45);
+            animation: loginModalIn .18s ease;
+        }
+        @keyframes loginModalIn {
+            from { opacity: 0; transform: translateY(12px) scale(.98); }
+            to { opacity: 1; transform: none; }
+        }
+        .login-modal-close {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            width: 34px;
+            height: 34px;
+            border: 0;
+            background: #f1f2f4;
+            border-radius: 50%;
+            font-size: 20px;
+            line-height: 1;
+            color: #4b5563;
+            cursor: pointer;
+        }
+        .login-modal-close:hover { background: #e5e7eb; color: #14161a; }
+        .login-modal-head { text-align: center; margin-bottom: 18px; }
+        .login-modal-head img { height: 40px; margin-bottom: 10px; }
+        .login-modal-head h2 { margin: 0 0 6px; font-size: 21px; color: #14161a; }
+        .login-modal-head p { margin: 0; font-size: 14px; color: #6b7280; }
+        .login-modal-options { display: flex; flex-direction: column; gap: 12px; }
+        .login-opt {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            text-decoration: none;
+            transition: .16s ease;
+        }
+        .login-opt:hover { border-color: #14161a; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.10); }
+        .login-opt-ic {
+            flex: 0 0 42px;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #f1f2f4;
+            color: #14161a;
+        }
+        .login-opt-ic .ic { width: 20px; height: 20px; }
+        .login-opt-red .login-opt-ic { background: rgba(217, 4, 41, .10); color: #D90429; }
+        .login-opt-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .login-opt-txt strong { font-size: 15.5px; color: #14161a; }
+        .login-opt-txt small { font-size: 12.8px; color: #6b7280; line-height: 1.45; }
+        .login-opt-arrow { margin-left: auto; color: #9ca3af; }
+        .login-opt-arrow .ic { width: 16px; height: 16px; }
+        .login-opt:hover .login-opt-arrow { color: #D90429; }
+        .login-modal-foot { display: block; text-align: center; margin-top: 16px; font-size: 13px; color: #6b7280; text-decoration: none; }
+        .login-modal-foot:hover { color: #14161a; text-decoration: underline; }
+        @media (max-width: 480px) {
+            .login-modal-card { padding: 24px 16px 16px; }
+            .login-opt-txt small { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="site-page">
+        {% set sprite = url_for('static', filename='img/icons.svg') %}
+
+        <!-- MENU -->
+        <nav class="site-nav" id="siteNav">
+            <a class="site-logo" href="#home"><span class="site-logo-badge"><img src="{{ url_for('static', filename='img/logo-motoos.png') }}" alt=""></span><img class="site-logo-img" src="{{ url_for('static', filename='img/logo-motoos.png') }}" alt="Conect Oficina" style="display:none"><span>Conect<span>Oficina</span></span>
+            </a>
+            <button class="site-burger" id="navBurger" aria-label="Abrir menu"><svg class="ic"><use href="{{ sprite }}#i-menu"/></svg></button>
+            <div class="site-links" id="siteLinks">
+                <a class="nav-link" href="#home">Home</a>
+                <a class="nav-link" href="#sobre">Sobre nós</a>
+                <a class="nav-link" href="#planos">Planos</a>
+                <a class="nav-link" href="#suporte">Suporte</a>
+                <a class="nav-link" href="#contatos">Contatos</a>
+                <a class="btn-enter" href="{{ url_for('login') }}" data-login-open>Entrar<svg class="ic"><use href="{{ sprite }}#i-arrow"/></svg></a>
+            </div>
+        </nav>
+
+        <a class="whatsapp-float" href="https://wa.me/5586999000000?text=Ol%C3%A1%2C%20quero%20conhecer%20o%20Conect%20Oficina" target="_blank" rel="noopener noreferrer" aria-label="Falar com o Conect Oficina pelo WhatsApp">
+            <span class="whatsapp-message" aria-live="polite">Deseja ajuda?</span>
+            <span class="whatsapp-button"><svg class="ic"><use href="{{ sprite }}#i-phone"/></svg></span>
+        </a>
+
+        <!-- HOME -->
+        <section class="site-section" id="home">
+            <div>
+                    <div class="home-logo">Conect<span>Oficina</span></div>
+                <div class="home-sub">GESTÃO DE ORDENS DE SERVIÇO</div>
+                <div class="home-bar"></div>
+                <h1>Sua oficina mais organizada, do atendimento à entrega.</h1>
+                <p class="lead">O Conect Oficina centraliza ordens de serviço, clientes, motocicletas, estoque e relatórios — e o cliente acompanha tudo em tempo real pelo portal.</p>
+                <ul class="home-feats">
+                    <li><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Ordens de serviço com numeração automática</li>
+                    <li><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Orçamentos com aprovação pelo cliente</li>
+                    <li><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Portal do cliente sem precisar ligar na oficina</li>
+                </ul>
+                <div class="home-cta">
+                    <a class="btn" href="#planos">Ver planos <svg class="ic ic-sm"><use href="{{ sprite }}#i-chevron-right"/></svg></a>
+                    <a class="btn-ghost home-client-btn" href="/portal/minhamoto/login"><svg class="ic ic-sm"><use href="{{ sprite }}#i-user"/></svg>Sou cliente</a>
+                </div>
+            </div>
+            <div class="home-cards">
+                <div class="home-visual">
+                    <img class="visual-bike" src="{{ url_for('static', filename='img/moto-sozinha.png') }}" alt="Motocicleta em destaque">
+                </div>
+                <div class="home-card">
+                    <h3><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg>Área da oficina</h3>
+                    <p>Atendimento, OS, clientes, estoque e relatórios para a equipe.</p>
+                    <a class="btn" href="{{ url_for('login') }}">Acessar área da oficina <svg class="ic ic-sm"><use href="{{ sprite }}#i-arrow"/></svg></a>
+                </div>
+                <div class="home-card">
+                    <h3><svg class="ic"><use href="{{ sprite }}#i-user"/></svg>Portal do cliente</h3>
+                    <p>Acompanhe serviços, status, valores e histórico da sua moto.</p>
+                    <a class="btn-ghost" href="/portal/minhamoto/login">Acessar portal do cliente <svg class="ic ic-sm"><use href="{{ sprite }}#i-chevron-right"/></svg></a>
+                </div>
+            </div>
+        </section>
+
+        <section class="workshop-banner" aria-label="Conect Oficina para oficinas mecânicas">
+            <div class="workshop-banner-copy">
+                <span class="site-kicker">Uma oficina mais forte</span>
+                <h2>Do primeiro contato à entrega da moto.</h2>
+                <p>Organize o que acontece nos bastidores para oferecer uma experiência mais profissional no balcão, na oficina e no pós-serviço.</p>
+                <div class="workshop-points">
+                    <span><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg>Processos claros</span>
+                    <span><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Equipe alinhada</span>
+                    <span><svg class="ic"><use href="{{ sprite }}#i-chart"/></svg>Decisões melhores</span>
+                </div>
+            </div>
+            <div class="workshop-banner-visual">
+                <img src="{{ url_for('static', filename='img/imagem-background-completa.png') }}" alt="Motocicleta em destaque para o ambiente da oficina">
+                <div class="workshop-stamp"><svg class="ic"><use href="{{ sprite }}#i-moto"/></svg><span>Rotina conectada</span></div>
+            </div>
+        </section>
+
+        <!-- SOBRE -->
+        <section class="site-section" id="sobre">
+            <span class="site-kicker">Sobre nós</span>
+            <h2>Uma empresa criada para facilitar a rotina da sua oficina</h2>
+            <p class="sub">O Conect Oficina nasceu para aproximar tecnologia e trabalho de verdade. Desenvolvemos uma plataforma simples, objetiva e feita para quem vive o atendimento, a manutenção e a entrega de motocicletas todos os dias.</p>
+            <div class="svc-grid">
+                <div class="svc-card">
+                    <div class="svc-ic"><svg class="ic"><use href="{{ sprite }}#i-doc"/></svg></div>
+                    <h3>Ordens de serviço</h3>
+                    <p>Abertura, status, checklist, fotos e histórico completo por OS.</p>
+                </div>
+                <div class="svc-card">
+                    <div class="svc-ic"><svg class="ic"><use href="{{ sprite }}#i-moto"/></svg></div>
+                    <h3>Clientes e motos</h3>
+                    <p>Cadastro de clientes, contatos, endereços e motocicletas.</p>
+                </div>
+                <div class="svc-card">
+                    <div class="svc-ic"><svg class="ic"><use href="{{ sprite }}#i-box"/></svg></div>
+                    <h3>Estoque e peças</h3>
+                    <p>Controle de peças e serviços com baixa automática na OS.</p>
+                </div>
+                <div class="svc-card">
+                    <div class="svc-ic"><svg class="ic"><use href="{{ sprite }}#i-chart"/></svg></div>
+                    <h3>Relatórios em PDF</h3>
+                    <p>OS, resumo gerencial e histórico de manutenção em PDF.</p>
+                </div>
+                <div class="svc-card">
+                    <div class="svc-ic"><svg class="ic"><use href="{{ sprite }}#i-arrow"/></svg></div>
+                    <h3>Orçamentos</h3>
+                    <p>Envie orçamentos e receba a aprovação do cliente pelo portal.</p>
+                </div>
+                <div class="svc-card">
+                    <div class="svc-ic"><svg class="ic"><use href="{{ sprite }}#i-bell"/></svg></div>
+                    <h3>Notificações</h3>
+                    <p>Avisos por Telegram e e-mail sobre o andamento do serviço.</p>
+                </div>
+                <div class="svc-card">
+                    <div class="svc-ic"><svg class="ic"><use href="{{ sprite }}#i-lock"/></svg></div>
+                    <h3>Controle de acesso</h3>
+                    <p>Usuários, perfis, logs de acesso e trilha de auditoria.</p>
+                </div>
+                <div class="svc-card">
+                    <div class="svc-ic"><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg></div>
+                    <h3>Manutenção preventiva</h3>
+                    <p>Regras por KM e prazo com alertas de revisão.</p>
+                </div>
+            </div>
+            <div class="about-split">
+                <div>
+                    <h3 style="font-size:20px;">O que nos move</h3>
+                    <ul class="about-list">
+                        <li><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Menos papel e planilha, mais controle</li>
+                        <li><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Cliente informado, menos ligações no balcão</li>
+                        <li><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Cobrança e aprovação de orçamento mais rápidas</li>
+                        <li><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Histórico da moto sempre à mão</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 style="font-size:20px;">Para quem construímos</h3>
+                    <ul class="about-list">
+                        <li><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Oficinas e centros de serviço de motos</li>
+                        <li><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Mecânicos autônomos que querem se organizar</li>
+                        <li><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Lojas com oficina própria</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- PLANOS -->
+        <section class="site-section" id="planos">
+            <span class="site-kicker">Mensalidades</span>
+            <h2>Planos para cada tamanho de oficina</h2>
+            <p class="sub">Sem taxa de instalação. Cancele quando quiser no plano mensal.</p>
+            <div>
+                <div class="bill-toggle">
+                    <button id="btnMensal" class="active" onclick="setBilling('mensal')">Mensal</button>
+                    <button id="btnAnual" onclick="setBilling('anual')">Anual</button>
+                </div>
+                <div class="bill-save" id="billSave" style="display:none;"><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>2 meses de desconto no plano anual</div>
+            </div>
+            <div class="plan-grid">
+                <div class="plan-card">
+                    <h3>Essencial</h3>
+                    <p class="plan-desc">Para mecânicos autônomos começando a se organizar.</p>
+                    <div class="plan-price"><span class="price-mensal">R$ 79<small>/mês</small></span><span class="price-anual" style="display:none;">R$ 790<small>/ano</small></span></div>
+                    <ul>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>Até 100 OS por mês</li>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>1 usuário</li>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>Clientes e motocicletas</li>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>PDF da ordem de serviço</li>
+                    </ul>
+                    <a class="btn-ghost" href="#contatos">Assinar Essencial</a>
+                </div>
+                <div class="plan-card featured">
+                    <span class="plan-tag">MAIS ESCOLHIDO</span>
+                    <h3>Profissional</h3>
+                    <p class="plan-desc">Para oficinas em operação com equipe no balcão.</p>
+                    <div class="plan-price"><span class="price-mensal">R$ 149<small>/mês</small></span><span class="price-anual" style="display:none;">R$ 1.490<small>/ano</small></span></div>
+                    <ul>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>OS ilimitadas</li>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>Até 5 usuários</li>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>Estoque e peças</li>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>Orçamentos com aprovação</li>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>Portal do cliente</li>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>Relatórios gerenciais em PDF</li>
+                    </ul>
+                    <a class="btn" href="#contatos">Assinar Profissional</a>
+                </div>
+                <div class="plan-card">
+                    <h3>Rede / Premium</h3>
+                    <p class="plan-desc">Para lojas com mais de uma unidade ou alto volume.</p>
+                    <div class="plan-price"><span class="price-mensal">R$ 249<small>/mês</small></span><span class="price-anual" style="display:none;">R$ 2.490<small>/ano</small></span></div>
+                    <ul>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>Tudo do Profissional</li>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>Usuários ilimitados</li>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>Notificações Telegram + e-mail</li>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>Logs e auditoria completos</li>
+                        <li><svg class="ic plan-check"><use href="{{ sprite }}#i-check"/></svg>Suporte prioritário</li>
+                    </ul>
+                    <a class="btn-ghost" href="#contatos">Falar com vendas</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- TIME -->
+        <section class="site-section" id="time">
+            <span class="site-kicker">Quem faz</span>
+            <h2>Nosso time</h2>
+            <p class="sub">As pessoas por trás do Conect Oficina, trabalhando para tornar a rotina da oficina mais simples.</p>
+            <div class="team-grid">
+                <div class="member">
+                    <div class="avatar"><img src="{{ url_for('static', filename='img/team/valdeney.png') }}" alt="Valdeney S. Amaral"></div>
+                    <h3>Valdeney S. Amaral</h3>
+                    <p>Desenvolvedor</p>
+                </div>
+                <div class="member">
+                    <div class="avatar"><img src="{{ url_for('static', filename='img/team/ana.png') }}" alt="Ana Lee"></div>
+                    <h3>Ana Lee</h3>
+                    <p>Desenvolvedor</p>
+                </div>
+                <div class="member">
+                    <div class="avatar"><img src="{{ url_for('static', filename='img/team/stenio.png') }}" alt="STENIO OLIVEIRA"></div>
+                    <h3>STENIO OLIVEIRA</h3>
+                    <p>Desenvolvedor</p>
+                </div>
+                <div class="member">
+                    <div class="avatar"><img src="{{ url_for('static', filename='img/team/mateus.png') }}" alt="Mateus da Costa"></div>
+                    <h3>Mateus da Costa</h3>
+                    <p>Desenvolvedor</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUPORTE -->
+        <section class="site-section" id="suporte">
+            <span class="site-kicker">Ajuda</span>
+            <h2>Suporte</h2>
+            <p class="sub">Canais de atendimento e respostas para as dúvidas mais comuns.</p>
+            <div class="sup-grid">
+                <div class="sup-card">
+                    <h3><svg class="ic"><use href="{{ sprite }}#i-phone"/></svg>Canais de atendimento</h3>
+                    <ul>
+                        <li>E-mail: suporte@conectoficina.com.br</li>
+                        <li>WhatsApp: (86) 99900-0000</li>
+                        <li>Horário: seg–sex, 8h às 18h</li>
+                    </ul>
+                </div>
+                <div class="sup-card">
+                    <h3><svg class="ic"><use href="{{ sprite }}#i-clock"/></svg>Atendimento rápido</h3>
+                    <p>Clientes dos planos Profissional e Rede têm suporte prioritário com tempo médio de resposta de até 2 horas úteis.</p>
+                </div>
+            </div>
+            <div class="faq">
+                <details>
+                    <summary>Como acesso o sistema da minha oficina?</summary>
+                    <p>Clique em <b>Entrar</b> no menu e use seu usuário e senha de funcionário na página de login da oficina.</p>
+                </details>
+                <details>
+                    <summary>Sou cliente. Como acompanho minha moto?</summary>
+                    <p>Acesse o <b>Portal do cliente</b> com seu CPF/CNPJ e veja status, valores, orçamentos e histórico.</p>
+                </details>
+                <details>
+                    <summary>Posso trocar de plano depois?</summary>
+                    <p>Sim. Fale com a gente pelos contatos abaixo que ajustamos sua mensalidade sem perder seus dados.</p>
+                </details>
+                <details>
+                    <summary>Esqueci minha senha. E agora?</summary>
+                    <p>Na tela de login da oficina, clique em “Esqueci minha senha?” ou peça ao administrador para redefinir.</p>
+                </details>
+            </div>
+        </section>
+
+        <!-- CONTATOS -->
+        <section class="site-section" id="contatos">
+            <span class="site-kicker">Fale conosco</span>
+            <h2>Contatos</h2>
+            <p class="sub">Peça uma demonstração, tire dúvidas ou assine um plano.</p>
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <h3><svg class="ic"><use href="{{ sprite }}#i-home"/></svg>Onde estamos</h3>
+                    <p><b>E-mail:</b> contato@conectoficina.com.br</p>
+                    <p><b>Telefone/WhatsApp:</b> (86) 99900-0000</p>
+                    <p><b>Endereço:</b> Teresina — PI</p>
+                    <p><b>Horário:</b> seg–sex, 8h às 18h</p>
+                </div>
+                <div class="contact-card">
+                    <h3><svg class="ic"><use href="{{ sprite }}#i-mail"/></svg>Envie uma mensagem</h3>
+                    <form class="contact-form" onsubmit="event.preventDefault();document.getElementById('formOk').style.display='block';this.reset();">
+                        <label for="ctNome">Nome</label>
+                        <input id="ctNome" required maxlength="80" placeholder="Seu nome">
+                        <label for="ctEmail">E-mail</label>
+                        <input id="ctEmail" type="email" required maxlength="120" placeholder="voce@email.com">
+                        <label for="ctMsg">Mensagem</label>
+                        <textarea id="ctMsg" rows="4" required maxlength="1000" placeholder="Quero conhecer o plano Profissional..."></textarea>
+                        <button class="btn" type="submit">Enviar mensagem</button>
+                        <div class="form-ok" id="formOk"><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Mensagem registrada! Retornaremos em breve.</div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODAL: escolher acesso (cliente x oficina) -->
+        <div class="login-modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+            <div class="login-modal-backdrop" data-login-close></div>
+            <div class="login-modal-card">
+                <button class="login-modal-close" type="button" aria-label="Fechar" data-login-close>&times;</button>
+                <div class="login-modal-head">
+                    <img src="{{ url_for('static', filename='img/logo-motoos.png') }}" alt="Conect Oficina">
+                    <h2 id="loginModalTitle">Como você quer entrar?</h2>
+                    <p>Escolha o acesso certo para continuar.</p>
+                </div>
+                <div class="login-modal-options">
+                    <a class="login-opt" href="{{ url_for('portal_login') }}">
+                        <span class="login-opt-ic"><svg class="ic"><use href="{{ sprite }}#i-user"/></svg></span>
+                        <span class="login-opt-txt">
+                            <strong>Entrar como cliente</strong>
+                            <small>Portal Minha Moto — acompanhe sua moto com CPF/CNPJ</small>
+                        </span>
+                        <span class="login-opt-arrow"><svg class="ic"><use href="{{ sprite }}#i-arrow"/></svg></span>
+                    </a>
+                    <a class="login-opt login-opt-red" href="{{ url_for('login') }}">
+                        <span class="login-opt-ic"><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg></span>
+                        <span class="login-opt-txt">
+                            <strong>Entrar como oficina</strong>
+                            <small>Área administrativa — usuário e senha da equipe</small>
+                        </span>
+                        <span class="login-opt-arrow"><svg class="ic"><use href="{{ sprite }}#i-arrow"/></svg></span>
+                    </a>
+                </div>
+                <a class="login-modal-foot" href="{{ url_for('portal_institucional') }}">Ver o portal institucional</a>
+            </div>
+        </div>
+
+        <footer class="site-foot"><strong>Conect Oficina</strong> — Sistema de Gestão © 2026</footer>
+    </div>
+    <script>
+        // ===== NAV MODERNA: sombra no scroll + burger + scrollspy =====
+        (function() {
+            var nav = document.getElementById('siteNav');
+            var links = document.getElementById('siteLinks');
+            var burger = document.getElementById('navBurger');
+            if (burger && links) {
+                burger.addEventListener('click', function() {
+                    links.classList.toggle('open');
+                });
+                links.querySelectorAll('a').forEach(function(a) {
+                    a.addEventListener('click', function() { links.classList.remove('open'); });
+                });
+            }
+            function onScroll() {
+                if (nav) nav.classList.toggle('scrolled', window.scrollY > 10);
+                // scrollspy simples
+                var ids = ['home','sobre','planos','suporte','contatos'];
+                var current = 'home';
+                ids.forEach(function(id) {
+                    var el = document.getElementById(id);
+                    if (el && el.getBoundingClientRect().top < 140) current = id;
+                });
+                document.querySelectorAll('.site-links .nav-link').forEach(function(a) {
+                    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+                });
+            }
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        })();
+        function setBilling(mode) {
+            var mensal = mode === 'mensal';
+            document.getElementById('btnMensal').classList.toggle('active', mensal);
+            document.getElementById('btnAnual').classList.toggle('active', !mensal);
+            document.getElementById('billSave').style.display = mensal ? 'none' : 'block';
+            document.querySelectorAll('.price-mensal').forEach(function(e) {
+                e.style.display = mensal ? '' : 'none';
+            });
+            document.querySelectorAll('.price-anual').forEach(function(e) {
+                e.style.display = mensal ? 'none' : '';
+            });
+        }
+
+        window.addEventListener('load', function() {
+            var whatsapp = document.querySelector('.whatsapp-float');
+            if (!whatsapp) return;
+
+            window.setTimeout(function() {
+                whatsapp.classList.add('is-open');
+                window.setTimeout(function() {
+                    whatsapp.classList.remove('is-open');
+                }, 2000);
+            }, 80);
+        });
+
+        // ===== MODAL ENTRAR: cliente x oficina =====
+        (function() {
+            var modal = document.getElementById('loginModal');
+            if (!modal) return;
+            var lastFocus = null;
+
+            function openModal(e) {
+                if (e) e.preventDefault();
+                lastFocus = document.activeElement;
+                modal.classList.add('is-open');
+                document.body.style.overflow = 'hidden';
+                var first = modal.querySelector('.login-opt');
+                if (first) first.focus();
+            }
+            function closeModal() {
+                modal.classList.remove('is-open');
+                document.body.style.overflow = '';
+                if (lastFocus && lastFocus.focus) lastFocus.focus();
+            }
+
+            document.querySelectorAll('[data-login-open]').forEach(function(el) {
+                el.addEventListener('click', openModal);
+            });
+            modal.querySelectorAll('[data-login-close]').forEach(function(el) {
+                el.addEventListener('click', closeModal);
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+            });
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,571 @@
+{
+  "versao_catalogo": "1.0",
+  "idioma": "pt-BR",
+  "periodo_catalogo": {
+    "de": 2000,
+    "ate": 2026
+  },
+  "unidades": {
+    "cilindrada": "cm³",
+    "potencia": "cv",
+    "torque": "Nm",
+    "capacidade_tanque": "litros",
+    "peso": "kg",
+    "velocidade_maxima": "km/h"
+  },
+  "observacao": "Especificações de referência. Consulte o manual do fabricante para confirmar os dados da versão e do ano do veículo.",
+  "marcas": [
+    {
+      "marca": "Honda",
+      "pais_origem": "Japão",
+      "modelos": [
+        {
+          "modelo": "CG 160 Titan",
+          "categoria": "Street",
+          "ano_inicio_producao": 2016,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "OHC",
+            "cilindrada": 162.7,
+            "cilindros": 1,
+            "potencia": 15.1,
+            "torque": 14.9,
+            "arrefecimento": "Ar",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Flex (gasolina/etanol)",
+          "transmissao": "5 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 14.6,
+          "peso": 126,
+          "freios": "Disco dianteiro e tambor traseiro"
+        },
+        {
+          "modelo": "CB 300F Twister",
+          "categoria": "Street",
+          "ano_inicio_producao": 2023,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "OHC",
+            "cilindrada": 293.5,
+            "cilindros": 1,
+            "potencia": 24.7,
+            "torque": 26.5,
+            "arrefecimento": "Ar",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Flex (gasolina/etanol)",
+          "transmissao": "6 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 14.1,
+          "peso": 139,
+          "freios": "ABS nas duas rodas"
+        },
+        {
+          "modelo": "NXR 160 Bros",
+          "categoria": "Trail",
+          "ano_inicio_producao": 2015,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "OHC",
+            "cilindrada": 162.7,
+            "cilindros": 1,
+            "potencia": 14.7,
+            "torque": 14.5,
+            "arrefecimento": "Ar",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Flex (gasolina/etanol)",
+          "transmissao": "5 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 12,
+          "peso": 125,
+          "freios": "Disco dianteiro e traseiro"
+        },
+        {
+          "modelo": "XRE 300 Sahara",
+          "categoria": "Trail",
+          "ano_inicio_producao": 2024,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "OHC",
+            "cilindrada": 293.5,
+            "cilindros": 1,
+            "potencia": 25.2,
+            "torque": 26.9,
+            "arrefecimento": "Ar",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Flex (gasolina/etanol)",
+          "transmissao": "6 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 13.8,
+          "peso": 147,
+          "freios": "ABS nas duas rodas"
+        }
+      ]
+    },
+    {
+      "marca": "Yamaha",
+      "pais_origem": "Japão",
+      "modelos": [
+        {
+          "modelo": "Fazer FZ15",
+          "categoria": "Street",
+          "ano_inicio_producao": 2022,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "SOHC",
+            "cilindrada": 149,
+            "cilindros": 1,
+            "potencia": 12.4,
+            "torque": 13.3,
+            "arrefecimento": "Ar",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Flex (gasolina/etanol)",
+          "transmissao": "5 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 11.9,
+          "peso": 134,
+          "freios": "ABS dianteiro e disco traseiro"
+        },
+        {
+          "modelo": "Fazer FZ25",
+          "categoria": "Street",
+          "ano_inicio_producao": 2017,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "SOHC",
+            "cilindrada": 249,
+            "cilindros": 1,
+            "potencia": 21.3,
+            "torque": 21.3,
+            "arrefecimento": "Ar",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Flex (gasolina/etanol)",
+          "transmissao": "5 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 14.3,
+          "peso": 149,
+          "freios": "ABS nas duas rodas"
+        },
+        {
+          "modelo": "Lander 250",
+          "categoria": "Trail",
+          "ano_inicio_producao": 2006,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "SOHC",
+            "cilindrada": 249,
+            "cilindros": 1,
+            "potencia": 20.9,
+            "torque": 20.9,
+            "arrefecimento": "Ar",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Flex (gasolina/etanol)",
+          "transmissao": "5 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 13.6,
+          "peso": 153,
+          "freios": "ABS dianteiro e disco traseiro"
+        },
+        {
+          "modelo": "MT-03",
+          "categoria": "Naked",
+          "ano_inicio_producao": 2008,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "DOHC bicilíndrico",
+            "cilindrada": 321,
+            "cilindros": 2,
+            "potencia": 42,
+            "torque": 29.6,
+            "arrefecimento": "Líquido",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "6 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 14,
+          "peso": 169,
+          "freios": "ABS nas duas rodas"
+        }
+      ]
+    },
+    {
+      "marca": "Bajaj",
+      "pais_origem": "Índia",
+      "modelos": [
+        {
+          "modelo": "Dominar 160",
+          "categoria": "Street",
+          "ano_inicio_producao": 2023,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "DTS-i",
+            "cilindrada": 160.3,
+            "cilindros": 1,
+            "potencia": 17,
+            "torque": 14.6,
+            "arrefecimento": "Óleo",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "5 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 12,
+          "peso": 151,
+          "freios": "ABS nas duas rodas"
+        },
+        {
+          "modelo": "Dominar 400",
+          "categoria": "Naked/Touring",
+          "ano_inicio_producao": 2017,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "DTS-i, monocilíndrico",
+            "cilindrada": 373.3,
+            "cilindros": 1,
+            "potencia": 40,
+            "torque": 35,
+            "arrefecimento": "Líquido",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "6 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 13,
+          "peso": 193,
+          "freios": "ABS nas duas rodas"
+        }
+      ]
+    },
+    {
+      "marca": "Royal Enfield",
+      "pais_origem": "Índia",
+      "modelos": [
+        {
+          "modelo": "Hunter 350",
+          "categoria": "Naked",
+          "ano_inicio_producao": 2022,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "OHC",
+            "cilindrada": 349,
+            "cilindros": 1,
+            "potencia": 20.2,
+            "torque": 27,
+            "arrefecimento": "Ar e óleo",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "5 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 13,
+          "peso": 181,
+          "freios": "ABS nas duas rodas"
+        },
+        {
+          "modelo": "Classic 350",
+          "categoria": "Clássica",
+          "ano_inicio_producao": 2022,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "OHC",
+            "cilindrada": 349,
+            "cilindros": 1,
+            "potencia": 20.2,
+            "torque": 27,
+            "arrefecimento": "Ar e óleo",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "5 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 13,
+          "peso": 195,
+          "freios": "ABS nas duas rodas"
+        }
+      ]
+    },
+    {
+      "marca": "Kawasaki",
+      "pais_origem": "Japão",
+      "modelos": [
+        {
+          "modelo": "Ninja 400",
+          "categoria": "Esportiva",
+          "ano_inicio_producao": 2018,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2024,
+          "motor": {
+            "tipo": "DOHC bicilíndrico",
+            "cilindrada": 399,
+            "cilindros": 2,
+            "potencia": 48,
+            "torque": 37,
+            "arrefecimento": "Líquido",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "6 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 14,
+          "peso": 168,
+          "freios": "ABS nas duas rodas"
+        },
+        {
+          "modelo": "Z900",
+          "categoria": "Naked",
+          "ano_inicio_producao": 2017,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "DOHC quatro cilindros",
+            "cilindrada": 948,
+            "cilindros": 4,
+            "potencia": 125,
+            "torque": 95,
+            "arrefecimento": "Líquido",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "6 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 17,
+          "peso": 212,
+          "freios": "ABS nas duas rodas"
+        }
+      ]
+    },
+    {
+      "marca": "Suzuki",
+      "pais_origem": "Japão",
+      "modelos": [
+        {
+          "modelo": "V-Strom 650 XT",
+          "categoria": "Adventure/Trail",
+          "ano_inicio_producao": 2004,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2024,
+          "motor": {
+            "tipo": "DOHC bicilíndrico em V",
+            "cilindrada": 645,
+            "cilindros": 2,
+            "potencia": 71,
+            "torque": 62,
+            "arrefecimento": "Líquido",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "6 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 20,
+          "peso": 216,
+          "freios": "ABS nas duas rodas"
+        }
+      ]
+    },
+    {
+      "marca": "Ducati",
+      "pais_origem": "Itália",
+      "modelos": [
+        {
+          "modelo": "Monster",
+          "categoria": "Naked",
+          "ano_inicio_producao": 2000,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "Testastretta bicilíndrico em L",
+            "cilindrada": 937,
+            "cilindros": 2,
+            "potencia": 111,
+            "torque": 93,
+            "arrefecimento": "Líquido",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "6 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 14,
+          "peso": 188,
+          "freios": "ABS de curva nas duas rodas"
+        }
+      ]
+    },
+    {
+      "marca": "Triumph",
+      "pais_origem": "Reino Unido",
+      "modelos": [
+        {
+          "modelo": "Speed 400",
+          "categoria": "Roadster",
+          "ano_inicio_producao": 2024,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "DOHC",
+            "cilindrada": 398.15,
+            "cilindros": 1,
+            "potencia": 40,
+            "torque": 37.5,
+            "arrefecimento": "Líquido",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "6 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 13,
+          "peso": 170,
+          "freios": "ABS nas duas rodas"
+        }
+      ]
+    },
+    {
+      "marca": "Harley-Davidson",
+      "pais_origem": "Estados Unidos",
+      "modelos": [
+        {
+          "modelo": "Iron 883",
+          "categoria": "Custom",
+          "ano_inicio_producao": 2009,
+          "ano_fim_producao": 2021,
+          "ano_referencia": 2020,
+          "motor": {
+            "tipo": "Evolution V2",
+            "cilindrada": 883,
+            "cilindros": 2,
+            "potencia": null,
+            "torque": 68,
+            "arrefecimento": "Ar",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "5 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 12.5,
+          "peso": 256,
+          "freios": "Disco dianteiro e traseiro"
+        },
+        {
+          "modelo": "Street Glide",
+          "categoria": "Touring",
+          "ano_inicio_producao": 2006,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "Milwaukee-Eight V2",
+            "cilindrada": 1923,
+            "cilindros": 2,
+            "potencia": null,
+            "torque": 175,
+            "arrefecimento": "Ar e óleo",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "6 marchas",
+          "partida": "Elétrica",
+          "capacidade_tanque": 22.7,
+          "peso": 354,
+          "freios": "ABS nas duas rodas"
+        }
+      ]
+    },
+    {
+      "marca": "Mottu",
+      "pais_origem": "Brasil",
+      "modelos": [
+        {
+          "modelo": "Sport 110i",
+          "categoria": "Street/Locação",
+          "ano_inicio_producao": 2022,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "Monocilíndrico 4 tempos",
+            "cilindrada": 110,
+            "cilindros": 1,
+            "potencia": null,
+            "torque": null,
+            "arrefecimento": "Ar",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "Semiautomática",
+          "partida": "Elétrica",
+          "capacidade_tanque": null,
+          "peso": null,
+          "freios": "Especificação varia conforme a versão da frota",
+          "observacao": "Modelo de uso compartilhado/frota. Confirme os dados na documentação do veículo.",
+          "dados_tecnicos_confirmados": false
+        }
+      ]
+    },
+    {
+      "marca": "Shineray",
+      "pais_origem": "China",
+      "modelos": [
+        {
+          "modelo": "SHI 175",
+          "categoria": "Street",
+          "ano_inicio_producao": 2022,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "OHC",
+            "cilindrada": 175,
+            "cilindros": 1,
+            "potencia": 15.2,
+            "torque": 14.5,
+            "arrefecimento": "Ar",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "5 marchas",
+          "partida": "Elétrica e pedal",
+          "capacidade_tanque": 13,
+          "peso": 122,
+          "freios": "CBS"
+        },
+        {
+          "modelo": "Urban 150",
+          "categoria": "Scooter",
+          "ano_inicio_producao": 2021,
+          "ano_fim_producao": 2026,
+          "ano_referencia": 2025,
+          "motor": {
+            "tipo": "OHC",
+            "cilindrada": 149,
+            "cilindros": 1,
+            "potencia": 10.9,
+            "torque": 11.8,
+            "arrefecimento": "Ar",
+            "alimentacao": "Injeção eletrônica"
+          },
+          "combustivel": "Gasolina",
+          "transmissao": "Automática CVT",
+          "partida": "Elétrica",
+          "capacidade_tanque": 6.5,
+          "peso": 110,
+          "freios": "CBS"
+        }
+      ]
+    }
+  ]
+}

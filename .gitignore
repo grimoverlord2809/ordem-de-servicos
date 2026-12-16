@@ -1,0 +1,31 @@
+# Ambientes virtuais e caches Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Logs e arquivos temporários locais
+*.log
+*.tmp
+*.bak
+*.bak_*
+*.bak-*
+server*.log
+
+# Artefatos de QA local
+landing-qa.mjs
+*-qa.mjs
+*-qa-*.png
+landing-qa-*.png
+
+# Configurações locais e segredos
+.env
+.env.*
+!.env.example
+
+# Ferramentas e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

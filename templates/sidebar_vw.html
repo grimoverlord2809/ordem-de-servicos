@@ -1,0 +1,80 @@
+<aside class="sidebar sidebar-modern" id="sidebar">
+  <div class="brand">
+    <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Fixar menu aberto" aria-pressed="false" title="Fixar menu aberto">
+      <svg class="ic"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-menu"/></svg>
+    </button>
+    <div class="brand-badge">
+      <img src="{{ url_for('static', filename='img/logo-motoos.png') }}" alt="Conect Oficina" onerror="this.style.display='none'">
+    </div>
+    <div class="brand-text">
+      <strong>Conect<em>Oficina</em></strong>
+      <small><span class="pulse-dot"></span>Sistema de Gestão</small>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <p class="nav-label">Menu principal</p>
+    <a href="{{ url_for('dashboard') }}" class="nav-item {{ 'active' if active=='dashboard' else '' }}">
+      <span class="nav-icon"><svg class="ic"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-grid"/></svg></span>
+      <span class="nav-text">Dashboard</span>
+    </a>
+    <a href="{{ url_for('ordem_servico') }}" class="nav-item {{ 'active' if active=='ordem-servico' else '' }}">
+      <span class="nav-icon"><svg class="ic"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-wrench"/></svg></span>
+      <span class="nav-text">Ordens de serviço</span>
+      {% if notif_count %}<span class="nav-badge">{{ notif_count }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('financeiro') }}" class="nav-item {{ 'active' if active=='financeiro' else '' }}">
+      <span class="nav-icon"><svg class="ic"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-chart"/></svg></span>
+      <span class="nav-text">Financeiro</span>
+    </a>
+    <a href="{{ url_for('clientes') }}" class="nav-item {{ 'active' if active=='clientes' else '' }}">
+      <span class="nav-icon"><svg class="ic"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-users"/></svg></span>
+      <span class="nav-text">Clientes</span>
+    </a>
+    <a href="#" class="nav-item nav-soon">
+      <span class="nav-icon"><svg class="ic"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-box"/></svg></span>
+      <span class="nav-text">Estoque</span>
+      <span class="nav-pill">em breve</span>
+    </a>
+
+    <p class="nav-label">Gerenciamento</p>
+    <a href="{{ url_for('usuarios') }}" class="nav-item {{ 'active' if active in ['usuarios', 'perfil'] else '' }}">
+      <span class="nav-icon"><svg class="ic"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-user"/></svg></span>
+      <span class="nav-text">Usuários</span>
+    </a>
+    <a href="{{ url_for('relatorios') }}" class="nav-item {{ 'active' if active=='relatorios' else '' }}">
+      <span class="nav-icon"><svg class="ic"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-chart"/></svg></span>
+      <span class="nav-text">Relatórios</span>
+    </a>
+    <details class="nav-group" {{ 'open' if active in ['logs_usuarios', 'logs_clientes'] else '' }}>
+      <summary class="nav-item">
+        <span class="nav-icon"><svg class="ic"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-clock"/></svg></span>
+        <span class="nav-text">Logs</span>
+        <svg class="ic ic-xs nav-chevron"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-chevron-down"/></svg>
+      </summary>
+      <div class="nav-sub">
+        <a href="{{ url_for('logs_clientes') }}" class="nav-sub-item {{ 'active' if active=='logs_clientes' else '' }}">
+          <svg class="ic ic-sm"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-doc"/></svg>Logs de clientes
+        </a>
+        <a href="{{ url_for('logs_usuarios') }}" class="nav-sub-item {{ 'active' if active=='logs_usuarios' else '' }}">
+          <svg class="ic ic-sm"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-user"/></svg>Logs de usuários
+        </a>
+      </div>
+    </details>
+    <a href="{{ url_for('configuracoes') }}" class="nav-item {{ 'active' if active=='config' else '' }}">
+      <span class="nav-icon"><svg class="ic"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-gear"/></svg></span>
+      <span class="nav-text">Configurações</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="{{ url_for('perfil') }}" class="user-card">
+      <span class="avatar">{{ (session.get('nome') or '?')|iniciais }}</span>
+      <span class="user-card-info"><b>{{ session.get("nome", "Usuário") }}</b><small>{{ session.get("login", "") }}</small></span>
+    </a>
+    <a href="{{ url_for('logout') }}" class="logout-btn">
+      <svg class="ic ic-sm"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-logout"/></svg><span class="logout-label">Sair</span>
+    </a>
+    <div class="moto-tag">Paixão em movimento</div>
+  </div>
+</aside>

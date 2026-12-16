@@ -1,0 +1,331 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% include "toolbar_vw.html" %}
+    <div class="content">
+      <div class="panel">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h3 style="margin:0;border:none;padding:0;">Logs de clientes <span id="logCount" class="badge" style="margin-left:8px;"></span></h3>
+          <span style="flex:1"></span>
+          <a class="btn-ghost" style="text-decoration:none;" href="{{ url_for('logs_usuarios') }}">Logs de usuários</a>
+          <span id="logMeta" style="color:#6b7280;font-size:12px;"></span>
+        </div>
+        <div class="pf-tabs" role="tablist" aria-label="Logs de clientes" style="padding:0 20px;">
+          <button type="button" class="pf-tab active" data-tab="tab-acessos" role="tab" aria-selected="true">Acessos ao portal</button>
+          <button type="button" class="pf-tab" data-tab="tab-cadastrados" role="tab" aria-selected="false">Clientes cadastrados</button>
+          <button type="button" class="pf-tab" data-tab="tab-historico" role="tab" aria-selected="false">Histórico de alterações</button>
+        </div>
+      </div>
+
+      <!-- TAB: acessos -->
+      <div class="pf-tabpane active" id="tab-acessos" role="tabpanel">
+        <div class="panel" style="margin-top:12px;">
+          <form id="formAce" onsubmit="return false;">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="a_q">Quem acessou (nome ou CPF)</label>
+                <input type="text" id="a_q" name="q" placeholder="Ex: Ana ou 123.456" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label for="a_canal">Por onde acessou</label>
+                <select id="a_canal" name="canal">
+                  <option value="">Todos os canais</option>
+                  <option value="web">Portal web</option>
+                  <option value="telegram">Telegram</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="a_ok">Resultado</label>
+                <select id="a_ok" name="ok">
+                  <option value="">Todos</option>
+                  <option value="1">Sucesso</option>
+                  <option value="0">Falha</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="a_ini">Data início</label>
+                <input type="date" id="a_ini" name="data_ini">
+              </div>
+              <div class="form-group">
+                <label for="a_fim">Data fim</label>
+                <input type="date" id="a_fim" name="data_fim">
+              </div>
+              <div class="form-actions">
+                <button class="btn-ghost" id="btnLimparAce" type="button">Limpar</button>
+                <button class="btn" type="submit">Pesquisar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div id="resAce" style="margin-top:16px;"></div>
+        <div id="pgAce" class="panel" style="margin-top:12px;display:none;">
+          <div style="display:flex;gap:8px;padding:14px 18px;align-items:center;">
+            <button class="btn-ghost" id="prevAce" type="button">← Anterior</button>
+            <span id="pageAce" style="color:#6b7280;font-size:13px;"></span>
+            <button class="btn-ghost" id="nextAce" type="button">Próxima →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: cadastrados -->
+      <div class="pf-tabpane" id="tab-cadastrados" role="tabpanel">
+        <div class="panel" style="margin-top:12px;">
+          <form id="formCad" onsubmit="return false;">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="c_q">Buscar (nome, e-mail, telefone, CPF)</label>
+                <input type="text" id="c_q" name="q" placeholder="Ex: Ana" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label for="c_ativo">Status</label>
+                <select id="c_ativo" name="ativo">
+                  <option value="">Todos</option>
+                  <option value="1">Ativos</option>
+                  <option value="0">Inativos</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="c_ini">Cadastrado de</label>
+                <input type="date" id="c_ini" name="data_ini">
+              </div>
+              <div class="form-group">
+                <label for="c_fim">Cadastrado até</label>
+                <input type="date" id="c_fim" name="data_fim">
+              </div>
+              <div class="form-actions">
+                <button class="btn-ghost" id="btnLimparCad" type="button">Limpar</button>
+                <button class="btn" type="submit">Pesquisar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div id="resCad" style="margin-top:16px;"></div>
+        <div id="pgCad" class="panel" style="margin-top:12px;display:none;">
+          <div style="display:flex;gap:8px;padding:14px 18px;align-items:center;">
+            <button class="btn-ghost" id="prevCad" type="button">← Anterior</button>
+            <span id="pageCad" style="color:#6b7280;font-size:13px;"></span>
+            <button class="btn-ghost" id="nextCad" type="button">Próxima →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: histórico -->
+      <div class="pf-tabpane" id="tab-historico" role="tabpanel">
+        <div class="panel" style="margin-top:12px;">
+          <form id="formHist" onsubmit="return false;">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="h_q">Buscar (cliente, usuário ou descrição)</label>
+                <input type="text" id="h_q" name="q" placeholder="Ex: Ana" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label for="h_acao">Ação</label>
+                <select id="h_acao" name="acao">
+                  <option value="">Todas</option>
+                  <option value="INSERT">Cadastro</option>
+                  <option value="UPDATE">Atualização</option>
+                  <option value="DELETE">Exclusão</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="h_ini">Data início</label>
+                <input type="date" id="h_ini" name="data_ini">
+              </div>
+              <div class="form-group">
+                <label for="h_fim">Data fim</label>
+                <input type="date" id="h_fim" name="data_fim">
+              </div>
+              <div class="form-actions">
+                <button class="btn-ghost" id="btnLimparHist" type="button">Limpar</button>
+                <button class="btn" type="submit">Pesquisar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div id="resHist" style="margin-top:16px;"></div>
+        <div id="pgHist" class="panel" style="margin-top:12px;display:none;">
+          <div style="display:flex;gap:8px;padding:14px 18px;align-items:center;">
+            <button class="btn-ghost" id="prevHist" type="button">← Anterior</button>
+            <span id="pageHist" style="color:#6b7280;font-size:13px;"></span>
+            <button class="btn-ghost" id="nextHist" type="button">Próxima →</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>
+
+<style>
+.skel{border-radius:8px;background:linear-gradient(90deg,#eef1f4 25%,#e2e7ec 50%,#eef1f4 75%);background-size:200% 100%;animation:sh 1.1s infinite;height:44px;margin:8px 0;}
+@keyframes sh{to{background-position:-200% 0;}}
+.badge{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;}
+.pf-tabs{display:flex;gap:4px;margin:12px 0 0;flex-wrap:wrap;border-bottom:1px solid var(--line);}
+.pf-tab{border:none;background:none;color:#6b7280;font-size:14px;font-weight:700;padding:12px 16px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.pf-tab:hover{color:var(--red);}
+.pf-tab.active{color:var(--red);border-bottom-color:var(--red);}
+.pf-tabpane{display:none;}
+.pf-tabpane.active{display:block;animation:dropIn .25s ease;}
+.ac-INSERT{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#dcfce7;color:#15803d;}
+.ac-UPDATE{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#eef2ff;color:#3730a3;}
+.ac-DELETE{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#fee2e2;color:#b91c1c;}
+.st-ok{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#dcfce7;color:#15803d;}
+.st-falha{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#fee2e2;color:#b91c1c;}
+.st-ativo{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#dcfce7;color:#15803d;}
+.st-inativo{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#f1f2f6;color:#6b7280;}
+</style>
+
+<script>
+(function(){
+  const perPage = 20;
+  let pgAce = 1, pgCad = 1, pgHist = 1, abort = null, cadLoaded = false, histLoaded = false;
+  function esc(s){ return String(s ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function params(form, pg){
+    const fd = new FormData(form);
+    const q = new URLSearchParams();
+    for (const [k,v] of fd.entries()){ if(v !== '') q.set(k, v); }
+    q.set('page', pg); q.set('per_page', perPage);
+    return q;
+  }
+  function skel(){ return '<div class="panel"><h3>Buscando…</h3><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>'; }
+
+  async function buscarAce(pg){
+    pgAce = pg || 1;
+    const box = document.getElementById('resAce');
+    if(abort) abort.abort();
+    abort = new AbortController();
+    box.innerHTML = skel();
+    try{
+      const r = await fetch("{{ url_for('api_logs_clientes_acessos') }}?" + params(document.getElementById('formAce'), pgAce).toString(), {signal: abort.signal, headers:{'Accept':'application/json'}});
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if(!d.acessos || !d.acessos.length){
+        box.innerHTML = '<div class="panel"><h3 style="color:#6b7280;">Nenhum acesso registrado. Compartilhe o portal: <b>/portal</b></h3></div>';
+      } else {
+        box.innerHTML = `<div class="panel"><h3>Acessos ao portal (${d.total})</h3>
+          <div style="overflow-x:auto;"><table><thead><tr><th>Data</th><th>Quem acessou</th><th>CPF</th><th>Por onde</th><th>Dispositivo</th><th>Sistema</th><th>IP</th><th>Resultado</th></tr></thead>
+          <tbody>${d.acessos.map(a => `<tr>
+            <td>${esc(a.data)}</td><td><strong>${esc(a.cliente)}</strong></td><td>${esc(a.cpf)}</td>
+            <td>${esc(a.canal)} · ${esc(a.navegador)}</td><td>${esc(a.dispositivo)}</td><td>${esc(a.sistema)}</td>
+            <td>${esc(a.ip)}</td>
+            <td><span class="${a.ok === 'SUCESSO' ? 'st-ok' : 'st-falha'}" title="${esc(a.motivo)}">${esc(a.ok)}</span></td>
+          </tr>`).join('')}</tbody></table></div></div>`;
+      }
+      document.getElementById('logCount').textContent = d.total + ' acessos';
+      document.getElementById('logMeta').textContent = `pág. ${d.page}/${d.pages} · ${d.ms ?? '?'} ms`;
+      document.getElementById('pageAce').textContent = `Página ${d.page} de ${d.pages}`;
+      document.getElementById('prevAce').disabled = d.page <= 1;
+      document.getElementById('nextAce').disabled = d.page >= d.pages;
+      document.getElementById('pgAce').style.display = '';
+      pgAce = d.page;
+    }catch(e){
+      if(e.name === 'AbortError') return;
+      box.innerHTML = '<div class="panel"><h3 style="color:#b91c1c;">Falha ao carregar. Tente de novo.</h3></div>';
+    }
+  }
+
+  async function buscarCad(pg){
+    pgCad = pg || 1;
+    const box = document.getElementById('resCad');
+    box.innerHTML = skel();
+    try{
+      const r = await fetch("{{ url_for('api_logs_clientes') }}?" + params(document.getElementById('formCad'), pgCad).toString(), {headers:{'Accept':'application/json'}});
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if(!d.clientes || !d.clientes.length){
+        box.innerHTML = '<div class="panel"><h3 style="color:#6b7280;">Nenhum cliente encontrado.</h3></div>';
+      } else {
+        box.innerHTML = `<div class="panel"><h3>Clientes cadastrados (${d.total})</h3>
+          <div style="overflow-x:auto;"><table><thead><tr><th>Cliente</th><th>CPF/CNPJ</th><th>Telefone</th><th>E-mail</th><th>Cadastrado em</th><th>Cadastrado por</th><th>Status</th></tr></thead>
+          <tbody>${d.clientes.map(c => `<tr>
+            <td><strong>${esc(c.nome)}</strong></td><td>${esc(c.cpf)}</td><td>${esc(c.telefone)}</td>
+            <td>${esc(c.email)}</td><td>${esc(c.cadastrado_em)}</td><td>${esc(c.cadastrado_por)}</td>
+            <td><span class="${c.ativo === 'ATIVO' ? 'st-ativo' : 'st-inativo'}">${esc(c.ativo)}</span></td>
+          </tr>`).join('')}</tbody></table></div></div>`;
+      }
+      document.getElementById('pageCad').textContent = `Página ${d.page} de ${d.pages}`;
+      document.getElementById('prevCad').disabled = d.page <= 1;
+      document.getElementById('nextCad').disabled = d.page >= d.pages;
+      document.getElementById('pgCad').style.display = '';
+      pgCad = d.page;
+    }catch(e){
+      box.innerHTML = '<div class="panel"><h3 style="color:#b91c1c;">Falha ao carregar. Tente de novo.</h3></div>';
+    }
+  }
+
+  async function buscarHist(pg){
+    pgHist = pg || 1;
+    const box = document.getElementById('resHist');
+    box.innerHTML = skel();
+    try{
+      const r = await fetch("{{ url_for('api_logs_clientes_historico') }}?" + params(document.getElementById('formHist'), pgHist).toString(), {headers:{'Accept':'application/json'}});
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if(!d.logs || !d.logs.length){
+        box.innerHTML = '<div class="panel"><h3 style="color:#6b7280;">Nenhum registro encontrado.</h3></div>';
+      } else {
+        box.innerHTML = `<div class="panel"><h3>Histórico de alterações (${d.total})</h3>
+          <div style="overflow-x:auto;"><table><thead><tr><th>Data</th><th>Quem alterou</th><th>Ação</th><th>Cliente</th><th>Descrição</th><th>IP</th></tr></thead>
+          <tbody>${d.logs.map(l => `<tr>
+            <td>${esc(l.data)}</td><td><strong>${esc(l.usuario)}</strong> <span style="color:#6b7280;">(${esc(l.login)})</span></td>
+            <td><span class="ac-${esc(l.acao)}">${esc(l.acao)}</span></td>
+            <td>${esc(l.cliente)}</td><td>${esc(l.descricao)}</td><td>${esc(l.ip)}</td>
+          </tr>`).join('')}</tbody></table></div></div>`;
+      }
+      document.getElementById('pageHist').textContent = `Página ${d.page} de ${d.pages}`;
+      document.getElementById('prevHist').disabled = d.page <= 1;
+      document.getElementById('nextHist').disabled = d.page >= d.pages;
+      document.getElementById('pgHist').style.display = '';
+      pgHist = d.page;
+    }catch(e){
+      box.innerHTML = '<div class="panel"><h3 style="color:#b91c1c;">Falha ao carregar. Tente de novo.</h3></div>';
+    }
+  }
+
+  // Tabs (lazy: cadastrados e histórico só carregam ao abrir)
+  const tabs = document.querySelectorAll('.pf-tab');
+  tabs.forEach(b => b.addEventListener('click', () => {
+    const id = b.getAttribute('data-tab');
+    tabs.forEach(x => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    document.querySelectorAll('.pf-tabpane').forEach(p => p.classList.toggle('active', p.id === id));
+    if(id === 'tab-cadastrados' && !cadLoaded){ cadLoaded = true; buscarCad(1); }
+    if(id === 'tab-historico' && !histLoaded){ histLoaded = true; buscarHist(1); }
+  }));
+
+  // Filtros acessos
+  let t0 = null;
+  const formAce = document.getElementById('formAce');
+  document.getElementById('a_q').addEventListener('input', () => { clearTimeout(t0); t0 = setTimeout(() => buscarAce(1), 350); });
+  ['a_canal','a_ok','a_ini','a_fim'].forEach(id => document.getElementById(id).addEventListener('change', () => buscarAce(1)));
+  formAce.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(t0); buscarAce(1); });
+  document.getElementById('btnLimparAce').addEventListener('click', () => { formAce.reset(); buscarAce(1); });
+  document.getElementById('prevAce').addEventListener('click', () => { if(pgAce > 1) buscarAce(pgAce - 1); });
+  document.getElementById('nextAce').addEventListener('click', () => buscarAce(pgAce + 1));
+
+  // Filtros cadastrados
+  let t1 = null;
+  const formCad = document.getElementById('formCad');
+  document.getElementById('c_q').addEventListener('input', () => { clearTimeout(t1); t1 = setTimeout(() => buscarCad(1), 350); });
+  ['c_ativo','c_ini','c_fim'].forEach(id => document.getElementById(id).addEventListener('change', () => buscarCad(1)));
+  formCad.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(t1); buscarCad(1); });
+  document.getElementById('btnLimparCad').addEventListener('click', () => { formCad.reset(); buscarCad(1); });
+  document.getElementById('prevCad').addEventListener('click', () => { if(pgCad > 1) buscarCad(pgCad - 1); });
+  document.getElementById('nextCad').addEventListener('click', () => buscarCad(pgCad + 1));
+
+  // Filtros histórico
+  let t2 = null;
+  const formHist = document.getElementById('formHist');
+  document.getElementById('h_q').addEventListener('input', () => { clearTimeout(t2); t2 = setTimeout(() => buscarHist(1), 350); });
+  ['h_acao','h_ini','h_fim'].forEach(id => document.getElementById(id).addEventListener('change', () => buscarHist(1)));
+  formHist.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(t2); buscarHist(1); });
+  document.getElementById('btnLimparHist').addEventListener('click', () => { formHist.reset(); buscarHist(1); });
+  document.getElementById('prevHist').addEventListener('click', () => { if(pgHist > 1) buscarHist(pgHist - 1); });
+  document.getElementById('nextHist').addEventListener('click', () => buscarHist(pgHist + 1));
+
+  buscarAce(1);
+})();
+</script>

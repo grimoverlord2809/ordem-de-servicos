@@ -1,0 +1,80 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% include "toolbar_vw.html" %}
+    <div class="content">
+      {% set cores_motos = ['Preta', 'Branca', 'Vermelha', 'Azul', 'Cinza', 'Prata', 'Verde', 'Amarela', 'Laranja', 'Marrom', 'Roxa', 'Rosa', 'Dourada'] %}
+      <div class="panel vehicle-form-panel">
+        <div class="vehicle-form-header">
+          <div class="vehicle-form-icon"><svg class="ic"><use href="{{ sprite }}#i-moto"/></svg></div>
+          <div>
+            <span class="vehicle-form-kicker">CADASTRO DE MOTOCICLETA</span>
+            <h3>{{ 'Adicionar veículo' if not v else 'Editar veículo' }}</h3>
+            <p>Informe os dados da moto para manter o histórico da oficina organizado.</p>
+          </div>
+        </div>
+        <form method="post" action="{{ url_for('veiculo_criar', cid=cid) if not v else url_for('veiculo_atualizar', vid=v.idVeiculo) }}" data-motos-catalog="{{ url_for('static', filename='data/motos.json') }}">
+          {% if return_to %}<input type="hidden" name="return_to" value="{{ return_to }}">{% endif %}
+          <div class="form-grid vehicle-form-grid">
+            <div class="form-group">
+              <label for="placa">Placa *</label>
+              <input type="text" id="placa" name="placa" maxlength="10" required placeholder="ABC-1234" value="{{ v.placa if v else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="marca">Marca</label>
+              <input type="text" id="marca" name="marca" maxlength="50" list="marcas-motos" autocomplete="off" value="{{ v.marca if v else '' }}">
+              <datalist id="marcas-motos"></datalist>
+            </div>
+            <div class="form-group">
+              <label for="modelo">Modelo</label>
+              <input type="text" id="modelo" name="modelo" maxlength="50" list="modelos-motos" autocomplete="off" value="{{ v.modelo if v else '' }}">
+              <datalist id="modelos-motos"></datalist>
+              <small class="moto-catalog-status" id="moto-catalog-status" aria-live="polite">Carregando catálogo de motos...</small>
+            </div>
+            <div class="form-group">
+              <label for="anoFabricacao">Ano</label>
+              <input type="number" id="anoFabricacao" name="anoFabricacao" min="2000" max="2026" value="{{ v.anoFabricacao if v else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="cor">Cor</label>
+              <select id="cor" name="cor">
+                <option value="">Selecione a cor</option>
+                {% for cor in cores_motos %}
+                <option value="{{ cor }}" {{ 'selected' if v and v.cor == cor else '' }}>{{ cor }}</option>
+                {% endfor %}
+                {% if v and v.cor and v.cor not in cores_motos %}
+                <option value="{{ v.cor }}" selected>{{ v.cor }} (cadastrada)</option>
+                {% endif %}
+              </select>
+              <small class="field-hint">Escolha a cor predominante da motocicleta.</small>
+            </div>
+            <div class="form-group">
+              <label for="combustivel">Combustível</label>
+              <select id="combustivel" name="combustivel">
+                {% for c in ['Gasolina','Etanol','Flex','Diesel','Eletrico'] %}
+                <option value="{{ c }}" {{ 'selected' if v and v.combustivel==c else '' }}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="renavam">Renavam</label>
+              <input type="text" id="renavam" name="renavam" maxlength="20" value="{{ v.renavam if v else '' }}">
+            </div>
+            <div class="form-group full">
+              <label for="observacao">Observação</label>
+              <input type="text" id="observacao" name="observacao" value="{{ v.observacao if v else '' }}">
+            </div>
+            <div class="form-actions vehicle-form-actions">
+              <a class="btn-ghost" href="{{ url_for('ordem_servico_nova', cliente_id=cid) if return_to and not v else url_for('cliente_ver', cid=cid if not v else v.idCliente) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-back"/></svg>Voltar</a>
+              <button class="btn" type="submit">{{ 'Adicionar' if not v else 'Salvar' }}</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>

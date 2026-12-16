@@ -1,0 +1,41 @@
+<div class="toolbar">
+  {% if not notoolbar %}
+  <div>
+    <div class="crumb">Conect Oficina / {{ page_title }}</div>
+    <h2>{{ page_title }}</h2>
+  </div>
+  {% if not form_page %}
+  <div class="search">
+    {% if active == 'usuarios' %}
+    <form method="get" action="{{ url_for('usuarios') }}" style="display:flex;gap:10px;">
+      <input type="text" name="q" placeholder="Buscar usuário, login ou e-mail..." value="{{ q or '' }}">
+      <button class="btn" type="submit">Buscar</button>
+    </form>
+    <input type="text" id="buscaLocal" placeholder="Filtro rápido...">
+    {% elif active == 'clientes' %}
+    <form class="toolbar-search-form" method="get" action="{{ url_for('clientes') }}">
+      <label class="toolbar-search-field"><svg class="ic ic-sm"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-search"/></svg><input type="text" name="q" placeholder="Buscar por nome, CPF, e-mail ou telefone..." value="{{ q or '' }}"></label>
+      <button class="btn" type="submit" title="Buscar clientes"><svg class="ic ic-sm"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-search"/></svg>Buscar</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="actions">
+    {% if active == 'usuarios' %}
+    <a class="btn-ghost" href="{{ url_for('logs_usuarios') }}" style="text-decoration:none;">Logs de acesso</a>
+    <a class="btn" href="{{ url_for('usuario_novo') }}" style="text-decoration:none;">+ Novo usuário</a>
+    {% elif active == 'clientes' %}
+    <a class="btn" href="{{ url_for('cliente_novo') }}" style="text-decoration:none;" title="Cadastrar novo cliente"><svg class="ic ic-sm"><use href="{{ url_for('static', filename='img/icons.svg') }}#i-plus"/></svg>Novo cliente</a>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% endif %}
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}
+    <div class="flashes">
+      {% for cat, m in msgs %}
+      <div class="alert {{ cat }}">{{ m }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+</div>

@@ -1,0 +1,31 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% include "toolbar_vw.html" %}
+    <div class="content">
+      <div class="panel">
+        <h3>Mudar senha: {{ u.login }}</h3>
+        <form method="post" action="{{ url_for('usuario_senha_salvar', uid=u.idUsuario) }}">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nova">Nova senha * (mín. 4 caracteres)</label>
+              <input type="password" id="nova" name="nova" required minlength="4">
+            </div>
+            <div class="form-group">
+              <label for="conf">Confirmar nova senha *</label>
+              <input type="password" id="conf" name="conf" required minlength="4">
+            </div>
+            <div class="form-actions">
+              <a class="btn-ghost" href="{{ url_for('usuario_ver', uid=u.idUsuario) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-back"/></svg>Voltar</a>
+              <button class="btn" type="submit">Salvar senha</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>

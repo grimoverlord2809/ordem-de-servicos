@@ -1,0 +1,55 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% include "toolbar_vw.html" %}
+    <div class="content">
+      <div class="panel">
+        <h3>{{ 'Cadastrar usuário' if not u else 'Editar usuário: ' + u.login }}</h3>
+        <form method="post" action="{{ url_for('usuario_criar') if not u else url_for('usuario_atualizar', uid=u.idUsuario) }}">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="login">Login *</label>
+              <input type="text" id="login" name="login" maxlength="50" required
+                     value="{{ u.login if u else '' }}" {{ 'readonly' if u else '' }}>
+            </div>
+            <div class="form-group">
+              <label for="nome">Nome completo *</label>
+              <input type="text" id="nome" name="nome" maxlength="100" required value="{{ u.nome if u else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="email">E-mail *</label>
+              <input type="email" id="email" name="email" maxlength="100" required value="{{ u.email if u else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="telefone">Telefone</label>
+              <input type="text" id="telefone" name="telefone" maxlength="20" value="{{ u.telefone if u and u.telefone else '' }}">
+            </div>
+            {% if not u %}
+            <div class="form-group">
+              <label for="senha">Senha * (mín. 4 caracteres)</label>
+              <input type="password" id="senha" name="senha" required minlength="4">
+            </div>
+            {% endif %}
+            <div class="form-group">
+              <label for="perfil">Perfil</label>
+              <input type="text" id="perfil" name="perfil" maxlength="50" list="perfis"
+                     placeholder="Ex: admin, mecanico, atendente"
+                     value="{{ (u.perfis.split(', ')[0]) if u and u.perfis else '' }}">
+              <datalist id="perfis">
+                {% for p in perfis_list %}<option value="{{ p }}">{% endfor %}
+              </datalist>
+            </div>
+            <div class="form-actions">
+              <a class="btn-ghost" href="{{ url_for('usuarios') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-back"/></svg>Voltar</a>
+              <button class="btn" type="submit">{{ 'Cadastrar' if not u else 'Salvar' }}</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>

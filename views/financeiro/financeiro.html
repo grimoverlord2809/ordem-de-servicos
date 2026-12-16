@@ -1,0 +1,109 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% with notoolbar=true %}{% include "toolbar_vw.html" %}{% endwith %}
+    <div class="content finance-page">
+      <section class="finance-heading">
+        <div>
+          <span class="finance-eyebrow">Conect Oficina / Gestão</span>
+          <h1>Financeiro</h1>
+          <p>Acompanhe faturamento, recebimentos e saldos pendentes das ordens de serviço.</p>
+        </div>
+        <a class="btn" href="{{ url_for('ordem_servico_nova') }}" title="Criar uma nova ordem de serviço"><svg class="ic ic-sm"><use href="{{ sprite }}#i-plus"/></svg>Nova OS</a>
+      </section>
+
+      <section class="finance-kpis" aria-label="Resumo financeiro">
+        <article class="finance-kpi finance-kpi-dark">
+          <span class="finance-kpi-icon"><svg class="ic"><use href="{{ sprite }}#i-chart"/></svg></span>
+          <div><small>Faturamento das OS</small><strong>{{ resumo.faturado|brl }}</strong><span>{{ resumo.totalOs or 0 }} ordens encontradas</span></div>
+        </article>
+        <article class="finance-kpi finance-kpi-green">
+          <span class="finance-kpi-icon"><svg class="ic"><use href="{{ sprite }}#i-check"/></svg></span>
+          <div><small>Total recebido</small><strong>{{ resumo.recebido|brl }}</strong><span>{{ situacoes.pagos or 0 }} OS quitadas</span></div>
+        </article>
+        <article class="finance-kpi finance-kpi-red">
+          <span class="finance-kpi-icon"><svg class="ic"><use href="{{ sprite }}#i-clock"/></svg></span>
+          <div><small>Saldo pendente</small><strong>{{ resumo.pendente|brl }}</strong><span>{{ (situacoes.pendentes or 0) + (situacoes.parciais or 0) }} OS em aberto</span></div>
+        </article>
+        <article class="finance-kpi finance-kpi-blue">
+          <span class="finance-kpi-icon"><svg class="ic"><use href="{{ sprite }}#i-doc"/></svg></span>
+          <div><small>Pagamentos parciais</small><strong>{{ situacoes.parciais or 0 }}</strong><span>acompanhe os recebimentos</span></div>
+        </article>
+      </section>
+
+      <section class="panel finance-filters-card">
+        <div class="finance-card-heading"><div><span class="finance-section-kicker">CONSULTA</span><h2>Filtrar movimentações</h2></div><a class="finance-clear" href="{{ url_for('financeiro') }}">Limpar filtros</a></div>
+        <form class="finance-filters" method="get" action="{{ url_for('financeiro') }}">
+          <div><label for="finance-q">Buscar</label><input id="finance-q" name="q" value="{{ filters.q }}" placeholder="OS, cliente, placa ou CPF/CNPJ"></div>
+          <div><label for="finance-situacao">Situação financeira</label><select id="finance-situacao" name="situacao"><option value="">Todas</option><option value="pendente" {{ 'selected' if filters.situacao == 'pendente' else '' }}>Pendente</option><option value="parcial" {{ 'selected' if filters.situacao == 'parcial' else '' }}>Pagamento parcial</option><option value="pago" {{ 'selected' if filters.situacao == 'pago' else '' }}>Pago</option></select></div>
+          <div><label for="finance-forma">Forma de pagamento</label><select id="finance-forma" name="forma"><option value="">Todas</option>{% for item in payment_options %}<option value="{{ item }}" {{ 'selected' if filters.forma == item else '' }}>{{ item }}</option>{% endfor %}</select></div>
+          <div><label for="finance-status">Status da OS</label><select id="finance-status" name="status"><option value="">Todos</option>{% for item in status_filters if item[0] %}<option value="{{ item[0] }}" {{ 'selected' if filters.status == item[0] else '' }}>{{ item[1] }}</option>{% endfor %}</select></div>
+          <div><label for="finance-ini">Abertura a partir de</label><input id="finance-ini" type="date" name="data_ini" value="{{ filters.data_ini }}"></div>
+          <div><label for="finance-fim">Abertura até</label><input id="finance-fim" type="date" name="data_fim" value="{{ filters.data_fim }}"></div>
+          <button class="btn" type="submit" title="Aplicar os filtros financeiros"><svg class="ic ic-sm"><use href="{{ sprite }}#i-search"/></svg>Aplicar filtros</button>
+        </form>
+      </section>
+
+      <div class="finance-layout">
+        <section class="panel finance-table-card">
+          <div class="finance-card-heading"><div><span class="finance-section-kicker">CONTAS A RECEBER</span><h2>Ordens de serviço</h2></div><span class="finance-result-count">{{ total }} resultado{{ 's' if total != 1 else '' }}</span></div>
+          <div class="finance-table-wrap">
+            <table class="finance-table">
+              <thead><tr><th>OS / Cliente / Cobrança</th><th>Data</th><th>Total</th><th>Recebido</th><th>Saldo</th><th>Situação</th><th>Ações</th></tr></thead>
+              <tbody>
+                {% for item in lancamentos %}
+                <tr>
+                  <td><strong>{{ item.numeroOS }}</strong><small>{{ item.cliente }}</small>{% if item.placa %}<small class="finance-muted">{{ item.marca or '' }} {{ item.modelo or '' }} · {{ item.placa }}</small>{% endif %}
+                    <details class="finance-charge-details"><summary title="Ver resumo do que está sendo cobrado" aria-label="Ver resumo da cobrança"><svg class="ic ic-xs"><use href="{{ sprite }}#i-doc"/></svg><span>Resumo da cobrança</span></summary><div><small>{{ item.cobranca_resumo }}</small><small>Serviços: {{ item.valorMaoDeObra|brl }} · Peças: {{ item.valorPecas|brl }}</small><small>Desconto: {{ item.valorDesconto|brl }} · Acréscimo: {{ item.valorAcrescimo|brl }}</small></div></details>
+                  </td>
+                  <td>{{ item.dataAbertura|dmy }}</td>
+                  <td class="finance-money">{{ item.valorTotal|brl }}</td>
+                  <td class="finance-money finance-received">{{ item.pago|brl }}<small>{{ item.formaPagamento or 'Sem pagamento' }}</small></td>
+                  <td class="finance-money {{ 'finance-balance-open' if item.saldo > 0 else 'finance-received' }}">{{ item.saldo|brl }}</td>
+                  <td><span class="finance-status finance-status-{{ item.situacao }}">{{ item.situacao_label }}</span></td>
+                  <td><div class="finance-row-actions">{% if item.situacao == 'pago' %}<a class="finance-icon-btn" href="{{ url_for('ordem_servico_detalhe', oid=item.idOrdemServico) }}#os-tab-financeiro" title="Ver como este pagamento foi realizado" aria-label="Ver detalhes do pagamento"><svg class="ic"><use href="{{ sprite }}#i-eye"/></svg></a>{% elif item.situacao == 'parcial' %}<button class="finance-icon-btn finance-icon-btn-warn" type="button" data-finance-open-payment data-oid="{{ item.idOrdemServico }}" data-os="{{ item.numeroOS }}" data-total="{{ item.valorTotal }}" data-paid="{{ item.pago }}" data-balance="{{ item.saldo }}" data-summary="{{ item.cobranca_resumo|e }}" title="Registrar o saldo restante desta OS" aria-label="Registrar saldo restante"><svg class="ic"><use href="{{ sprite }}#i-chart"/></svg></button>{% else %}<button class="finance-icon-btn finance-icon-btn-primary" type="button" data-finance-open-payment data-oid="{{ item.idOrdemServico }}" data-os="{{ item.numeroOS }}" data-total="{{ item.valorTotal }}" data-paid="{{ item.pago }}" data-balance="{{ item.saldo }}" data-summary="{{ item.cobranca_resumo|e }}" title="Registrar o primeiro pagamento desta OS" aria-label="Registrar pagamento"><svg class="ic"><use href="{{ sprite }}#i-plus"/></svg></button>{% endif %}</div></td>
+                </tr>
+                {% else %}<tr><td colspan="7" class="finance-empty">Nenhuma ordem encontrada com os filtros selecionados.</td></tr>{% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if pages > 1 %}
+          <nav class="finance-pagination" aria-label="Paginação financeira">
+            {% if page > 1 %}<a href="{{ url_for('financeiro', page=page-1, q=filters.q, situacao=filters.situacao, forma=filters.forma, status=filters.status, data_ini=filters.data_ini, data_fim=filters.data_fim) }}">Anterior</a>{% else %}<span>Anterior</span>{% endif %}
+            <strong>Página {{ page }} de {{ pages }}</strong>
+            {% if page < pages %}<a href="{{ url_for('financeiro', page=page+1, q=filters.q, situacao=filters.situacao, forma=filters.forma, status=filters.status, data_ini=filters.data_ini, data_fim=filters.data_fim) }}">Próxima</a>{% else %}<span>Próxima</span>{% endif %}
+          </nav>
+          {% endif %}
+        </section>
+
+        <aside class="finance-side-column">
+          <section class="panel finance-side-card">
+            <div class="finance-card-heading"><div><span class="finance-section-kicker">ACOMPANHAMENTO</span><h2>Situação das OS</h2></div></div>
+            <a class="finance-summary-link" href="{{ url_for('financeiro', situacao='pendente') }}"><span><i class="finance-dot finance-dot-red"></i>Pendentes</span><strong>{{ situacoes.pendentes or 0 }}</strong></a>
+            <a class="finance-summary-link" href="{{ url_for('financeiro', situacao='parcial') }}"><span><i class="finance-dot finance-dot-yellow"></i>Pagamentos parciais</span><strong>{{ situacoes.parciais or 0 }}</strong></a>
+            <a class="finance-summary-link" href="{{ url_for('financeiro', situacao='pago') }}"><span><i class="finance-dot finance-dot-green"></i>Pagas</span><strong>{{ situacoes.pagos or 0 }}</strong></a>
+          </section>
+          <section class="panel finance-side-card">
+            <div class="finance-card-heading"><div><span class="finance-section-kicker">RECEBIMENTOS</span><h2>Por forma de pagamento</h2></div></div>
+            {% for item in formas %}<div class="finance-forma-row"><span>{{ item.forma }}</span><strong>{{ item.total }}</strong></div>{% else %}<p class="finance-empty-small">Nenhum recebimento registrado.</p>{% endfor %}
+          </section>
+          <section class="finance-tip"><svg class="ic"><use href="{{ sprite }}#i-info"/></svg><div><strong>Controle por OS</strong><p>Para registrar um pagamento ou consultar detalhes, abra o financeiro da ordem desejada.</p></div></section>
+        </aside>
+      </div>
+      <dialog class="finance-payment-modal" id="finance-payment-modal" aria-labelledby="finance-payment-title">
+        <form method="post" id="finance-payment-form">
+          <input type="hidden" name="return_to" value="/financeiro">
+          <div class="finance-modal-head"><div><span class="finance-section-kicker">RECEBIMENTO</span><h2 id="finance-payment-title">Registrar pagamento</h2><p id="finance-payment-os"></p></div><button type="button" class="finance-modal-close" data-finance-close title="Fechar janela" aria-label="Fechar janela">&times;</button></div>
+          <div class="finance-modal-summary"><strong>Resumo da cobrança</strong><p id="finance-payment-summary">—</p><div><span>Total: <b id="finance-payment-total">R$ 0,00</b></span><span>Recebido: <b id="finance-payment-paid">R$ 0,00</b></span><span class="finance-modal-balance">Saldo: <b id="finance-payment-balance">R$ 0,00</b></span></div></div>
+          <div class="finance-modal-fields"><div><label for="finance-payment-value">Valor do recebimento</label><input id="finance-payment-value" name="valor" inputmode="decimal" required></div><div><label for="finance-payment-method">Forma de pagamento</label><select id="finance-payment-method" name="formaPagamento" required>{% for item in payment_options %}<option value="{{ item }}">{{ item }}</option>{% endfor %}</select></div><div><label for="finance-payment-installments">Parcelas</label><input id="finance-payment-installments" name="parcelas" type="number" min="1" value="1" required></div></div>
+          <label for="finance-payment-note">Observação</label><input id="finance-payment-note" name="observacao" placeholder="Ex.: comprovante, caixa ou referência do pagamento">
+          <div class="finance-modal-actions"><button type="button" class="btn-ghost" data-finance-close>Cancelar</button><button type="submit" class="btn" title="Salvar este recebimento"><svg class="ic ic-sm"><use href="{{ sprite }}#i-check"/></svg>Salvar pagamento</button></div>
+        </form>
+      </dialog>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>

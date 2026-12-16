@@ -1,0 +1,150 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% with notoolbar=true %}{% include "toolbar_vw.html" %}{% endwith %}
+    <div class="content os-detail-page record-detail" data-record-detail data-tab-prefix="os-tab" data-default-tab="resumo">
+      <section class="os-detail-head panel">
+        <div>
+          <span class="os-eyebrow">Conect Oficina / Ordem de Serviço</span>
+          <h1>{{ o.numeroOS }}</h1>
+          <p>Aberta em {{ o.dataAbertura|dmyhms }} · {{ o.status|portal_status if o.status else 'Sem status' }}</p>
+        </div>
+        <div class="os-head-actions">
+          <a class="btn-ghost" href="{{ url_for('ordem_servico') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-back"/></svg>Voltar</a>
+          <a class="btn-ghost" href="{{ url_for('os_pdf', oid=o.idOrdemServico) }}" target="_blank"><svg class="ic ic-sm"><use href="{{ sprite }}#i-eye"/></svg>PDF</a>
+        </div>
+      </section>
+
+      <nav class="record-tabs" data-record-tabs aria-label="Seções da ordem de serviço">
+        <a href="#os-tab-resumo" data-record-tab="resumo" aria-selected="true"><svg class="ic ic-sm"><use href="{{ sprite }}#i-eye"/></svg>Resumo</a>
+        <a href="#os-tab-operacao" data-record-tab="operacao" aria-selected="false"><svg class="ic ic-sm"><use href="{{ sprite }}#i-wrench"/></svg>Operação</a>
+        <a href="#os-tab-financeiro" data-record-tab="financeiro" aria-selected="false"><svg class="ic ic-sm"><use href="{{ sprite }}#i-chart"/></svg>Financeiro</a>
+        <a href="#os-tab-historico" data-record-tab="historico" aria-selected="false"><svg class="ic ic-sm"><use href="{{ sprite }}#i-clock"/></svg>Histórico</a>
+      </nav>
+
+      <nav class="operation-subtabs" data-detail-tab="operacao" data-subtabs aria-label="Seções da operação" hidden>
+        <button type="button" data-subtab="controle" class="is-active" aria-selected="true"><svg class="ic ic-sm"><use href="{{ sprite }}#i-check"/></svg>Controle</button>
+        <button type="button" data-subtab="dados" aria-selected="false"><svg class="ic ic-sm"><use href="{{ sprite }}#i-edit"/></svg>Dados operacionais</button>
+        <button type="button" data-subtab="servicos" aria-selected="false"><svg class="ic ic-sm"><use href="{{ sprite }}#i-wrench"/></svg>Serviços</button>
+        <button type="button" data-subtab="pecas" aria-selected="false"><svg class="ic ic-sm"><use href="{{ sprite }}#i-box"/></svg>Peças</button>
+      </nav>
+
+      <div class="os-action-grid" data-detail-tab="operacao" data-operation-panel="controle" hidden>
+        <section class="panel os-action-card">
+          <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-check"/></svg>Atualizar status</div>
+          <form class="os-action-form" method="post" action="{{ url_for('ordem_servico_status', oid=o.idOrdemServico) }}">
+            <label for="os-status">Próximo status</label>
+            <select id="os-status" name="idStatus" {% if not next_statuses %}disabled{% endif %} required>
+              <option value="">Selecione uma transição</option>
+              {% for item in status_options if item.idStatus in next_statuses %}
+              <option value="{{ item.idStatus }}">{{ item.descricao }}</option>
+              {% endfor %}
+            </select>
+            <label for="os-status-note">Observação</label>
+            <textarea id="os-status-note" name="observacao" rows="2" placeholder="Opcional"></textarea>
+            <button class="btn" type="submit" {% if not next_statuses %}disabled{% endif %}>Salvar status</button>
+            {% if not next_statuses %}<small class="field-help">Esta OS está em um status final.</small>{% endif %}
+          </form>
+        </section>
+
+      </div>
+
+      <div class="os-action-grid" data-detail-tab="financeiro" hidden>
+        <section class="panel os-action-card">
+          <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-chart"/></svg>Registrar pagamento</div>
+          <form class="os-action-form" method="post" action="{{ url_for('ordem_servico_pagamento', oid=o.idOrdemServico) }}">
+            <div class="os-action-fields">
+              <div><label for="os-payment-value">Valor</label><input id="os-payment-value" name="valor" inputmode="decimal" placeholder="0,00" required></div>
+              <div><label for="os-payment-method">Forma</label><select id="os-payment-method" name="formaPagamento" required>{% for item in payment_options %}<option value="{{ item }}">{{ item }}</option>{% endfor %}</select></div>
+              <div><label for="os-payment-installments">Parcelas</label><input id="os-payment-installments" name="parcelas" type="number" min="1" value="1" required></div>
+            </div>
+            <label for="os-payment-note">Observação</label>
+            <input id="os-payment-note" name="observacao" placeholder="Opcional">
+             <button class="btn" type="submit" title="Registrar um novo pagamento para esta ordem de serviço">Registrar pagamento</button>
+            <small class="field-help">Pago: {{ total_pago|brl }} · Saldo: {{ ((o.valorTotal|float) - (total_pago|float))|brl }}</small>
+          </form>
+        </section>
+      </div>
+
+      <section class="panel os-detail-section os-edit-section" data-detail-tab="operacao" data-operation-panel="dados" hidden>
+        <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-edit"/></svg>Dados operacionais</div>
+        <form class="os-edit-form" method="post" action="{{ url_for('ordem_servico_editar', oid=o.idOrdemServico) }}">
+          <div class="os-edit-fields">
+            <div><label for="os-technician">Responsável</label><select id="os-technician" name="idResponsavelTecnico"><option value="">Não definido</option>{% for item in tecnicos %}<option value="{{ item.idResponsavelTecnico }}" {% if item.idResponsavelTecnico == o.idResponsavelTecnico %}selected{% endif %}>{{ item.nome }}</option>{% endfor %}</select></div>
+            <div><label for="os-due-date">Previsão de conclusão</label><input id="os-due-date" name="dataPrevisaoConclusao" type="datetime-local" value="{{ o.dataPrevisaoConclusao.strftime('%Y-%m-%dT%H:%M') if o.dataPrevisaoConclusao else '' }}"></div>
+            <div><label for="os-km">Quilometragem atual</label><input id="os-km" name="kmAtual" type="number" min="0" value="{{ o.kmAtual if o.kmAtual is not none else (o.kmAbertura or 0) }}" required></div>
+            <div><label for="os-tank">Combustível</label><select id="os-tank" name="tanqueCombustivel">{% for item in ('Vazio', '1/4', '1/2', '3/4', 'Cheio') %}<option value="{{ item }}" {% if item == o.tanqueCombustivel %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+            <div><label for="os-priority">Prioridade</label><select id="os-priority" name="prioridade">{% for item in ('Baixa', 'Normal', 'Alta', 'Urgente') %}<option value="{{ item }}" {% if item == o.prioridade %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+            <div><label for="os-origin">Origem</label><select id="os-origin" name="origemOS">{% for item in ('Walk-in', 'Telefone', 'WhatsApp', 'Site', 'Indicacao') %}<option value="{{ item }}" {% if item == o.origemOS %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+            <div class="full"><label for="os-observation">Observação</label><textarea id="os-observation" name="observacao" rows="3">{{ o.observacao or '' }}</textarea></div>
+            <div class="full"><label for="os-report">Laudo técnico</label><textarea id="os-report" name="laudoTecnico" rows="3">{{ o.laudoTecnico or '' }}</textarea></div>
+          </div>
+          <div class="os-edit-actions"><button class="btn" type="submit">Salvar dados da OS</button></div>
+        </form>
+      </section>
+
+      <div class="os-detail-grid" data-detail-tab="resumo">
+        <section class="panel os-detail-card">
+          <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-user"/></svg>Cliente</div>
+          <div class="os-detail-data"><strong>{{ o.cliente }}</strong><span>{{ o.cpfCnpj or 'CPF/CNPJ não informado' }}</span><span>{{ o.cli_tel or o.cli_whats or 'Telefone não informado' }}</span><a href="{{ url_for('cliente_ver', cid=o.idCliente) }}">Abrir cadastro do cliente</a></div>
+        </section>
+        <section class="panel os-detail-card">
+          <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-moto"/></svg>Motocicleta</div>
+          <div class="os-detail-data"><strong>{{ (o.marca or '') ~ ' ' ~ (o.modelo or '') }}</strong><span>Placa: {{ o.placa or 'Não informada' }}</span><span>{{ o.anoFabricacao or 'Ano não informado' }} · {{ o.cor or 'Cor não informada' }}</span></div>
+        </section>
+        <section class="panel os-detail-card">
+          <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-clock"/></svg>Entrada</div>
+          <div class="os-detail-data"><span>Quilometragem: <strong>{{ o.kmAbertura or 'Não informada' }}</strong></span><span>Combustível: <strong>{{ o.tanqueCombustivel or 'Não informado' }}</strong></span><span>Previsão: <strong>{{ o.dataPrevisaoConclusao|dmyhms if o.dataPrevisaoConclusao else 'Não definida' }}</strong></span><span>Responsável: <strong>{{ o.responsavel or 'Não definido' }}</strong></span></div>
+        </section>
+        <section class="panel os-detail-card">
+          <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-chart"/></svg>Financeiro</div>
+          <div class="os-detail-data"><span>Serviços: <strong>{{ o.valorMaoDeObra|brl }}</strong></span><span>Peças: <strong>{{ o.valorPecas|brl }}</strong></span><span>Desconto: <strong>{{ o.valorDesconto|brl }}</strong></span><span>Total: <strong>{{ o.valorTotal|brl }}</strong></span></div>
+        </section>
+      </div>
+
+      <section class="panel os-detail-section" data-detail-tab="resumo">
+        <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-doc"/></svg>Diagnóstico e observações</div>
+        <div class="os-detail-text-grid"><div><small>Reclamação / observação da entrada</small><p>{{ o.observacao or 'Nenhuma observação registrada.' }}</p></div><div><small>Laudo técnico</small><p>{{ o.laudoTecnico or 'Nenhum diagnóstico técnico registrado.' }}</p></div></div>
+      </section>
+
+      <section class="panel os-detail-section" data-detail-tab="operacao" data-operation-panel="servicos" hidden>
+        <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg>Serviços <span class="os-section-count">{{ servicos|length }}</span></div>
+        <form class="os-item-form" method="post" action="{{ url_for('ordem_servico_servico_salvar', oid=o.idOrdemServico) }}">
+          <div><label for="new-service">Serviço</label><select id="new-service" name="idServico" required><option value="">Selecionar serviço</option>{% for item in servicos_catalogo %}<option value="{{ item.idServico }}">{{ item.descricao }} · {{ item.valorMaoDeObra|brl }}</option>{% endfor %}</select></div>
+          <div><label for="new-service-qty">Quantidade</label><input id="new-service-qty" name="quantidade" type="number" min="1" value="1" required></div>
+          <div><label for="new-service-price">Preço unitário</label><input id="new-service-price" name="valorUnitario" inputmode="decimal" placeholder="Catálogo"></div>
+          <div class="wide"><label for="new-service-note">Observação</label><input id="new-service-note" name="observacao" placeholder="Opcional"></div>
+          <button class="btn" type="submit"><svg class="ic ic-sm"><use href="{{ sprite }}#i-plus"/></svg>Adicionar serviço</button>
+        </form>
+        <div class="os-detail-table"><table><thead><tr><th>Serviço</th><th>Quantidade</th><th>Unitário</th><th>Total</th><th>Observação</th><th>Ações</th></tr></thead><tbody>{% for s in servicos %}<tr><td><strong>{{ s.servico }}</strong></td><td>{{ s.quantidade }}</td><td>{{ s.valorUnitario|brl }}</td><td>{{ s.valorTotal|brl }}</td><td>{{ s.observacao or '—' }}</td><td><div class="os-item-actions"><details class="os-item-edit"><summary class="icon-btn" title="Editar serviço"><svg class="ic"><use href="{{ sprite }}#i-edit"/></svg></summary><form class="os-item-edit-form" method="post" action="{{ url_for('ordem_servico_servico_salvar', oid=o.idOrdemServico) }}"><input type="hidden" name="idOsServico" value="{{ s.idOsServico }}"><select name="idServico" aria-label="Serviço" required>{% for item in servicos_catalogo %}<option value="{{ item.idServico }}" {% if item.idServico == s.idServico %}selected{% endif %}>{{ item.descricao }}</option>{% endfor %}</select><input name="quantidade" type="number" min="1" value="{{ s.quantidade }}" aria-label="Quantidade" required><input name="valorUnitario" value="{{ s.valorUnitario }}" inputmode="decimal" aria-label="Preço unitário"><input name="observacao" value="{{ s.observacao or '' }}" aria-label="Observação"><button class="icon-btn ok" type="submit" title="Salvar serviço"><svg class="ic"><use href="{{ sprite }}#i-check"/></svg></button></form></details><form method="post" action="{{ url_for('ordem_servico_servico_excluir', oid=o.idOrdemServico, item_id=s.idOsServico) }}"><button class="icon-btn danger" type="submit" title="Remover serviço"><svg class="ic"><use href="{{ sprite }}#i-trash"/></svg></button></form></div></td></tr>{% else %}<tr><td colspan="6" class="os-empty">Nenhum serviço lançado nesta OS.</td></tr>{% endfor %}</tbody></table></div>
+      </section>
+
+      <section class="panel os-detail-section" data-detail-tab="operacao" data-operation-panel="pecas" hidden>
+        <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-box"/></svg>Peças <span class="os-section-count">{{ pecas|length }}</span></div>
+        <form class="os-item-form" method="post" action="{{ url_for('ordem_servico_peca_salvar', oid=o.idOrdemServico) }}">
+          <div class="wide"><label for="new-part">Peça</label><select id="new-part" name="idPeca" required><option value="">Selecionar peça</option>{% for item in pecas_catalogo %}<option value="{{ item.idPeca }}">{{ item.descricao }}{% if item.codigo %} · {{ item.codigo }}{% endif %} · {{ item.estoqueAtual }} em estoque · {{ item.valorVenda|brl }}</option>{% endfor %}</select></div>
+          <div><label for="new-part-qty">Quantidade</label><input id="new-part-qty" name="quantidade" type="number" min="1" value="1" required></div>
+          <div><label for="new-part-price">Preço unitário</label><input id="new-part-price" name="valorUnitario" inputmode="decimal" placeholder="Catálogo"></div>
+          <div class="wide"><label for="new-part-note">Observação</label><input id="new-part-note" name="observacao" placeholder="Opcional"></div>
+          <button class="btn" type="submit"><svg class="ic ic-sm"><use href="{{ sprite }}#i-plus"/></svg>Adicionar peça</button>
+        </form>
+        <div class="os-detail-table"><table><thead><tr><th>Peça</th><th>Código</th><th>Quantidade</th><th>Unitário</th><th>Total</th><th>Estoque atual</th><th>Ações</th></tr></thead><tbody>{% for p in pecas %}<tr><td><strong>{{ p.peca }}</strong></td><td>{{ p.codigo or '—' }}</td><td>{{ p.quantidade }}</td><td>{{ p.valorUnitario|brl }}</td><td>{{ p.valorTotal|brl }}</td><td>{{ p.estoqueAtual }}</td><td><div class="os-item-actions"><details class="os-item-edit"><summary class="icon-btn" title="Editar peça"><svg class="ic"><use href="{{ sprite }}#i-edit"/></svg></summary><form class="os-item-edit-form" method="post" action="{{ url_for('ordem_servico_peca_salvar', oid=o.idOrdemServico) }}"><input type="hidden" name="idOsPeca" value="{{ p.idOsPeca }}"><select name="idPeca" aria-label="Peça" required>{% for item in pecas_catalogo %}<option value="{{ item.idPeca }}" {% if item.idPeca == p.idPeca %}selected{% endif %}>{{ item.descricao }} · {{ item.estoqueAtual }} em estoque</option>{% endfor %}</select><input name="quantidade" type="number" min="1" value="{{ p.quantidade }}" aria-label="Quantidade" required><input name="valorUnitario" value="{{ p.valorUnitario }}" inputmode="decimal" aria-label="Preço unitário"><input name="observacao" value="{{ p.observacao or '' }}" aria-label="Observação"><button class="icon-btn ok" type="submit" title="Salvar peça"><svg class="ic"><use href="{{ sprite }}#i-check"/></svg></button></form></details><form method="post" action="{{ url_for('ordem_servico_peca_excluir', oid=o.idOrdemServico, item_id=p.idOsPeca) }}"><button class="icon-btn danger" type="submit" title="Remover peça e devolver ao estoque"><svg class="ic"><use href="{{ sprite }}#i-trash"/></svg></button></form></div></td></tr>{% else %}<tr><td colspan="7" class="os-empty">Nenhuma peça lançada nesta OS.</td></tr>{% endfor %}</tbody></table></div>
+      </section>
+
+      <div class="os-detail-bottom-grid" data-detail-tab="financeiro" hidden>
+        <section class="panel os-detail-section">
+          <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-box"/></svg>Pagamentos <span class="os-section-count">{{ pagamentos|length }}</span></div>
+          <div class="os-detail-table"><table><thead><tr><th>Data</th><th>Forma</th><th>Valor</th><th>Ações</th></tr></thead><tbody>{% for p in pagamentos %}<tr><td>{{ p.dataPagamento|dmyhms }}</td><td>{{ p.formaPagamento }}</td><td>{{ p.valor|brl }}{% if p.parcelas and p.parcelas > 1 %}<small class="payment-installments">{{ p.parcelas }}x de {{ p.valorParcela|brl }}</small>{% endif %}</td><td><details class="os-item-edit os-payment-edit"><summary class="icon-btn" title="Editar pagamento" aria-label="Editar pagamento"><svg class="ic"><use href="{{ sprite }}#i-edit"/></svg></summary><form class="os-item-edit-form os-payment-edit-form" method="post" action="{{ url_for('ordem_servico_pagamento_editar', oid=o.idOrdemServico, pid=p.idPagamento) }}"><select name="formaPagamento" aria-label="Forma de pagamento" required>{% for item in payment_options %}<option value="{{ item }}" {% if item == p.formaPagamento %}selected{% endif %}>{{ item }}</option>{% endfor %}</select><input name="valor" value="{{ p.valor }}" inputmode="decimal" aria-label="Valor" required><input name="parcelas" type="number" min="1" value="{{ p.parcelas or 1 }}" aria-label="Parcelas" required><input name="observacao" value="{{ p.observacao or '' }}" aria-label="Observação" placeholder="Observação"><button class="icon-btn ok" type="submit" title="Salvar alterações" aria-label="Salvar alterações"><svg class="ic"><use href="{{ sprite }}#i-check"/></svg></button></form></details></td></tr>{% else %}<tr><td colspan="4" class="os-empty">Nenhum pagamento registrado.</td></tr>{% endfor %}</tbody></table></div>
+        </section>
+      </div>
+      <section class="panel os-detail-section" data-detail-tab="historico" hidden>
+          <div class="panel-title"><svg class="ic"><use href="{{ sprite }}#i-clock"/></svg>Histórico <span class="os-section-count">{{ historico|length }}</span></div>
+          <div class="os-timeline">{% for h in historico %}<div class="os-timeline-item"><strong>{{ h.descricao or 'Atualização' }}</strong><small>{{ h.dataMovimentacao|dmyhms }} · {{ h.usuario or 'Sistema' }}</small>{% if h.observacao %}<p>{{ h.observacao }}</p>{% endif %}</div>{% else %}<p class="os-empty">Nenhum evento registrado.</p>{% endfor %}</div>
+      </section>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>

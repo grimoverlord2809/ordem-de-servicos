@@ -1,0 +1,231 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% include "toolbar_vw.html" %}
+    <div class="content client-form-page">
+      <div class="client-form-layout">
+        <section class="panel client-form-panel">
+          <div class="client-form-header">
+            <div class="client-form-icon"><svg class="ic"><use href="{{ sprite }}#i-user"/></svg></div>
+            <div>
+              <span class="client-form-kicker">{{ 'NOVO CLIENTE' if not c else 'EDIÇÃO DE CLIENTE' }}</span>
+              <h3>{{ 'Cadastrar cliente' if not c else 'Editar cliente: ' + c.nome }}</h3>
+              <p>{{ 'Adicione os dados principais para iniciar o relacionamento com o cliente.' if not c else 'Atualize as informações cadastrais e mantenha o atendimento em dia.' }}</p>
+            </div>
+          </div>
+        <form method="post" action="{{ url_for('cliente_criar') if not c else url_for('cliente_atualizar', cid=c.idCliente) }}">
+          <div class="form-grid client-form-grid">
+            <div class="client-section-heading full">
+              <span class="client-section-icon"><svg class="ic ic-sm"><use href="{{ sprite }}#i-id"/></svg></span>
+              <div><strong>Dados básicos</strong><small>Informações principais do cadastro</small></div>
+            </div>
+            <div class="form-group full">
+              <label for="nome">Nome completo / Razão social *</label>
+              <input type="text" id="nome" name="nome" maxlength="100" required autocomplete="name" value="{{ c.nome if c else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="cpfCnpj">CPF / CNPJ</label>
+              <input type="text" id="cpfCnpj" name="cpfCnpj" maxlength="20" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off" value="{{ c.cpfCnpj|display_value('') if c else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="email">E-mail</label>
+              <input type="email" id="email" name="email" maxlength="100" placeholder="nome@empresa.com" autocomplete="email" value="{{ c.email|display_value('') if c else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="dataNascimento">Data de nascimento</label>
+              <input type="date" id="dataNascimento" name="dataNascimento" autocomplete="bday" value="{{ c.dataNascimento if c and c.dataNascimento else '' }}">
+            </div>
+            {% if c %}
+            <div class="client-section-heading full">
+              <span class="client-section-icon"><svg class="ic ic-sm"><use href="{{ sprite }}#i-phone"/></svg></span>
+              <div><strong>Contato</strong><small>Telefones e canais de atendimento</small></div>
+            </div>
+            <div class="form-group">
+              <label for="telefone">Telefone principal</label>
+              <input type="text" id="telefone" name="telefone" maxlength="20" inputmode="tel" autocomplete="tel" value="{{ c.telefone|display_value('') if c else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="telefone2">Telefone 2</label>
+              <input type="text" id="telefone2" name="telefone2" maxlength="20" inputmode="tel" value="{{ c.telefone2|display_value('') if c else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="whatsapp">WhatsApp</label>
+              <input type="text" id="whatsapp" name="whatsapp" maxlength="20" inputmode="tel" value="{{ c.whatsapp|display_value('') if c else '' }}">
+            </div>
+            {% else %}
+            <div class="form-group full">
+              <div class="client-section-heading section-heading-inline">
+                <span class="client-section-icon"><svg class="ic ic-sm"><use href="{{ sprite }}#i-phone"/></svg></span>
+                <div><strong>Contato</strong><small>Adicione um ou mais telefones</small></div>
+              </div>
+              <label>Telefones <small>— marque o principal</small></label>
+              <div id="fones" style="display:grid;gap:8px;">
+                <div class="fone-row">
+                  <select name="fone_tipo">
+                    <option>Celular</option><option>WhatsApp</option><option>Comercial</option><option>Residencial</option><option>Recado</option>
+                  </select>
+                  <input type="text" name="fone_numero" maxlength="20" placeholder="(86) 99999-0000">
+                  <label class="check" title="Principal"><input type="radio" name="fone_principal" value="0" checked><span class="box"><svg class="ic ic-xs"><use href="{{ sprite }}#i-check"/></svg></span></label>
+                </div>
+              </div>
+              <button type="button" class="btn-outline-red" id="maisFone" style="margin-top:8px;"><svg class="ic ic-sm"><use href="{{ sprite }}#i-plus"/></svg>Mais telefone</button>
+            </div>
+            {% endif %}
+            {% if c %}
+            <div class="form-group">
+              <label class="check"><input type="checkbox" name="ativo" {{ 'checked' if c.ativo else '' }}><span class="box"><svg class="ic ic-xs"><use href="{{ sprite }}#i-check"/></svg></span> Ativo</label>
+            </div>
+            {% endif %}
+            {% if not c %}
+            <div class="form-group full">
+              <div class="client-section-heading section-heading-inline">
+                <span class="client-section-icon"><svg class="ic ic-sm"><use href="{{ sprite }}#i-home"/></svg></span>
+                <div><strong>Endereço</strong><small>Local principal de atendimento</small></div>
+              </div>
+              <label>Endereços <small>— marque o principal</small></label>
+              <div id="ends" style="display:grid;gap:10px;">
+                <div class="end-row">
+                  <input type="text" name="end_logradouro" maxlength="150" placeholder="Logradouro *">
+                  <input type="text" name="end_numero" maxlength="10" placeholder="Nº">
+                  <input type="text" name="end_cep" maxlength="9" placeholder="CEP" inputmode="numeric" autocomplete="postal-code">
+                  <input type="text" name="end_complemento" maxlength="50" placeholder="Complemento">
+                  <input type="text" name="end_bairro" maxlength="100" placeholder="Bairro">
+                  <input type="text" name="end_cidade" maxlength="100" placeholder="Cidade *">
+                  <input type="text" name="end_uf" maxlength="2" placeholder="UF *">
+                  <label class="check" title="Principal"><input type="radio" name="end_principal" value="0" checked><span class="box"><svg class="ic ic-xs"><use href="{{ sprite }}#i-check"/></svg></span></label>
+                  <small class="cep-status" aria-live="polite"></small>
+                </div>
+              </div>
+              <button type="button" class="btn-outline-red" id="maisEnd" style="margin-top:8px;"><svg class="ic ic-sm"><use href="{{ sprite }}#i-plus"/></svg>Mais endereço</button>
+            </div>
+            {% endif %}
+            <div class="client-section-heading full">
+              <span class="client-section-icon"><svg class="ic ic-sm"><use href="{{ sprite }}#i-doc"/></svg></span>
+              <div><strong>Observações</strong><small>Informações complementares</small></div>
+            </div>
+            <div class="form-group full">
+              <label for="observacao">Observação</label>
+              <textarea id="observacao" name="observacao" maxlength="500" rows="3" placeholder="Ex.: prefere contato por WhatsApp ou possui alguma observação importante.">{{ c.observacao if c else '' }}</textarea>
+            </div>
+            <div class="form-actions client-form-actions">
+              <a class="btn-ghost" href="{{ url_for('clientes') if not c else url_for('cliente_ver', cid=c.idCliente) }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-back"/></svg>Voltar</a>
+              <button class="btn" type="submit">{{ 'Cadastrar' if not c else 'Salvar' }}</button>
+            </div>
+          </div>
+        </form>
+        </section>
+        <aside class="client-form-aside">
+          <div class="client-aside-mark"><svg class="ic"><use href="{{ sprite }}#i-users"/></svg></div>
+          <span class="client-form-kicker">CONECT OFICINA / CLIENTES</span>
+          <h4>{{ 'Cadastro rápido' if not c else 'Perfil do cliente' }}</h4>
+          <p>{{ 'Organize os dados do cliente para agilizar os próximos atendimentos.' if not c else 'Mantenha os dados atualizados para um atendimento mais preciso.' }}</p>
+          <ul class="client-aside-list">
+            <li><svg class="ic ic-sm"><use href="{{ sprite }}#i-id"/></svg><span><strong>Dados essenciais</strong><small>Identificação e documentos</small></span></li>
+            <li><svg class="ic ic-sm"><use href="{{ sprite }}#i-phone"/></svg><span><strong>Contato direto</strong><small>Telefones e canais preferidos</small></span></li>
+            <li><svg class="ic ic-sm"><use href="{{ sprite }}#i-home"/></svg><span><strong>Endereço principal</strong><small>Localização para o atendimento</small></span></li>
+          </ul>
+          <div class="client-aside-note"><span>*</span> Campos marcados são obrigatórios.</div>
+        </aside>
+      </div>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>
+{% if not c %}
+<script>
+(function () {
+  let fi = 1, ei = 1;
+  function cepDigits(value) {
+    return (value || '').replace(/\D/g, '').slice(0, 8);
+  }
+  function setCepStatus(row, message, state) {
+    const status = row.querySelector('.cep-status');
+    if (!status) return;
+    status.textContent = message || '';
+    status.className = 'cep-status' + (state ? ' ' + state : '');
+  }
+  async function buscarCep(row) {
+    const input = row.querySelector('input[name="end_cep"]');
+    if (!input) return;
+    const cep = cepDigits(input.value);
+    if (cep.length !== 8 || input.dataset.cepConsultado === cep) return;
+    input.dataset.cepConsultado = cep;
+    setCepStatus(row, 'Consultando CEP...', 'loading');
+    try {
+      const response = await fetch('/api/cep/' + cep, { headers: { Accept: 'application/json' } });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.erro || 'CEP não encontrado.');
+      const fields = {
+        end_logradouro: data.logradouro,
+        end_complemento: data.complemento,
+        end_bairro: data.bairro,
+        end_cidade: data.cidade,
+        end_uf: data.uf
+      };
+      Object.entries(fields).forEach(([name, value]) => {
+        const field = row.querySelector('input[name="' + name + '"]');
+        if (field && value) field.value = value;
+      });
+      setCepStatus(row, 'Endereço preenchido pelo CEP.', 'success');
+    } catch (error) {
+      setCepStatus(row, error.message || 'Não foi possível consultar o CEP.', 'error');
+    }
+  }
+  function prepararCep(row) {
+    const input = row.querySelector('input[name="end_cep"]');
+    if (!input) return;
+    input.addEventListener('input', () => {
+      const digits = cepDigits(input.value);
+      input.value = digits.length > 5 ? digits.slice(0, 5) + '-' + digits.slice(5) : digits;
+      if (digits.length < 8) {
+        delete input.dataset.cepConsultado;
+        setCepStatus(row, '', '');
+      }
+      if (digits.length === 8) buscarCep(row);
+    });
+    input.addEventListener('blur', () => buscarCep(row));
+  }
+  document.querySelectorAll('.end-row').forEach(prepararCep);
+  function reindex(name) {
+    document.querySelectorAll('input[name="' + name + '"]').forEach((r, i) => { r.value = i; });
+    if (!document.querySelector('input[name="' + name + '"]:checked')) {
+      const first = document.querySelector('input[name="' + name + '"]');
+      if (first) first.checked = true;
+    }
+  }
+  window.__ref = function (el, name) { el.remove(); reindex(name); };
+  document.getElementById('maisFone').addEventListener('click', () => {
+    const d = document.createElement('div');
+    d.className = 'fone-row';
+    d.style.cssText = 'display:grid;grid-template-columns:150px 1fr auto auto;gap:8px;align-items:center;';
+    d.innerHTML =
+      '<select name="fone_tipo"><option>Celular</option><option>WhatsApp</option><option>Comercial</option><option>Residencial</option><option>Recado</option></select>' +
+      '<input type="text" name="fone_numero" maxlength="20" placeholder="(86) 99999-0000">' +
+      '<label class="check" title="Principal"><input type="radio" name="fone_principal" value="' + (fi++) + '"><span class="box">✓</span></label>' +
+      '<button type="button" class="icon-btn danger" title="Remover" onclick="window.__ref(this.parentNode,\'fone_principal\')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+    document.getElementById('fones').appendChild(d);
+  });
+  document.getElementById('maisEnd').addEventListener('click', () => {
+    const d = document.createElement('div');
+    d.className = 'end-row';
+    d.style.cssText = 'display:grid;grid-template-columns:1fr 90px 90px;gap:8px;border-top:1px dashed #e5e7eb;padding-top:10px;';
+    d.innerHTML =
+      '<input type="text" name="end_logradouro" maxlength="150" placeholder="Logradouro *">' +
+      '<input type="text" name="end_numero" maxlength="10" placeholder="Nº">' +
+      '<input type="text" name="end_cep" maxlength="9" placeholder="CEP" inputmode="numeric" autocomplete="postal-code">' +
+      '<input type="text" name="end_complemento" maxlength="50" placeholder="Complemento">' +
+      '<input type="text" name="end_bairro" maxlength="100" placeholder="Bairro">' +
+      '<input type="text" name="end_cidade" maxlength="100" placeholder="Cidade *">' +
+      '<input type="text" name="end_uf" maxlength="2" placeholder="UF *">' +
+      '<span style="display:flex;gap:8px;align-items:center;"><label class="check" title="Principal"><input type="radio" name="end_principal" value="' + (ei++) + '"><span class="box">✓</span></label>' +
+      '<button type="button" class="icon-btn danger" title="Remover" onclick="window.__ref(this.parentNode.parentNode,\'end_principal\')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>' +
+      '<small class="cep-status" aria-live="polite"></small>';
+    document.getElementById('ends').appendChild(d);
+    prepararCep(d);
+  });
+})();
+</script>
+{% endif %}

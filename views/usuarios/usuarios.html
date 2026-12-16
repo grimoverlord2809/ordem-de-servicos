@@ -1,0 +1,50 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% include "toolbar_vw.html" %}
+    <div class="content">
+      <div class="panel">
+        <h3>Usuários cadastrados</h3>
+        <table id="tblUsuarios">
+          <thead><tr><th>ID</th><th>Login</th><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Perfis</th><th>Status</th><th>Último login</th><th style="text-align:right;">Ações</th></tr></thead>
+          <tbody>
+            {% for u in usuarios %}
+            <tr>
+              <td>{{ u.idUsuario }}</td>
+              <td><strong>{{ u.login }}</strong></td>
+              <td>{{ u.nome }}</td>
+              <td>{{ u.email }}</td>
+              <td>{{ u.telefone or "—" }}</td>
+              <td>{{ u.perfis or "—" }}</td>
+              <td>
+                {% if u.ativo %}<span class="badge on">Ativo</span>
+                {% else %}<span class="badge off">Inativo</span>{% endif %}
+              </td>
+              <td>{{ u.ultimoLogin or "—" }}</td>
+              <td>
+                <div class="tbl-actions">
+                  <a class="icon-btn" title="Ver" href="{{ url_for('usuario_ver', uid=u.idUsuario) }}"><svg class="ic"><use href="{{ sprite }}#i-eye"/></svg></a>
+                  <a class="icon-btn" title="Editar" href="{{ url_for('usuario_editar', uid=u.idUsuario) }}"><svg class="ic"><use href="{{ sprite }}#i-edit"/></svg></a>
+                  <a class="icon-btn warn" title="Mudar senha" href="{{ url_for('usuario_senha', uid=u.idUsuario) }}"><svg class="ic"><use href="{{ sprite }}#i-key"/></svg></a>
+                  <form method="post" action="{{ url_for('usuario_alternar', uid=u.idUsuario) }}" style="display:inline;" title="{{ 'Reativar' if not u.ativo else 'Desativar' }}">
+                    <button class="icon-btn {{ 'ok' if not u.ativo else 'warn' }}" type="submit" title="{{ 'Reativar' if not u.ativo else 'Desativar' }}"><svg class="ic"><use href="{{ sprite }}#i-power"/></svg></button>
+                  </form>
+                  <form method="post" action="{{ url_for('usuario_excluir', uid=u.idUsuario) }}" style="display:inline;" onsubmit="return confirm('Excluir {{ u.login }}? Esta ação não pode ser desfeita.');">
+                    <button class="icon-btn danger" type="submit" title="Excluir"><svg class="ic"><use href="{{ sprite }}#i-trash"/></svg></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" style="text-align:center;color:#6b7280;">Nenhum usuário encontrado.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>

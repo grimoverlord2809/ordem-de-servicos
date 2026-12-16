@@ -1,0 +1,73 @@
+{% extends "views/portal/base.html" %}
+{% block portal_content %}
+<section class="portal-hero-app">
+  <div class="portal-hero-copy">
+    <span class="portal-kicker">Seu resumo</span>
+    <h1>Olá, {{ c.nome|portal_texto }}!</h1>
+    <p>Acompanhe sua moto e resolva tudo com a oficina em poucos toques.</p>
+  </div>
+  <div class="portal-hero-action">
+    {% if pendentes %}
+    <span class="portal-action-label">Você tem {{ pendentes }} orçamento{{ 's' if pendentes != 1 else '' }} para analisar</span>
+    <a class="portal-btn portal-btn-light" href="{{ url_for('portal_orcamentos') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-doc"/></svg>Ver orçamento{{ 's' if pendentes != 1 else '' }}</a>
+    {% else %}
+    <span class="portal-action-label">Tudo certo por aqui</span>
+    <a class="portal-btn portal-btn-light" href="{{ url_for('portal_servicos') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-wrench"/></svg>Acompanhar serviços</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="portal-action-grid" aria-label="Acesso rápido">
+  <a href="{{ url_for('portal_servicos') }}"><span class="portal-action-icon red"><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg></span><span><strong>Meus serviços</strong><small>{{ andamento }} em andamento</small></span><svg class="ic ic-sm portal-action-arrow"><use href="{{ sprite }}#i-chevron-right"/></svg></a>
+  <a href="{{ url_for('portal_veiculos') }}"><span class="portal-action-icon blue"><svg class="ic"><use href="{{ sprite }}#i-moto"/></svg></span><span><strong>Minhas motos</strong><small>{{ veiculos|length }} cadastrada{{ 's' if veiculos|length != 1 else '' }}</small></span><svg class="ic ic-sm portal-action-arrow"><use href="{{ sprite }}#i-chevron-right"/></svg></a>
+  <a href="{{ url_for('portal_notificacoes') }}"><span class="portal-action-icon amber"><svg class="ic"><use href="{{ sprite }}#i-bell"/></svg></span><span><strong>Avisos</strong><small>{{ notif_count }} não lido{{ 's' if notif_count != 1 else '' }}</small></span><svg class="ic ic-sm portal-action-arrow"><use href="{{ sprite }}#i-chevron-right"/></svg></a>
+</section>
+
+<section class="portal-stats portal-stats-app">
+  <div class="portal-stat"><span class="portal-stat-icon"><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg></span><div><b>{{ andamento }}</b><span>Serviços em andamento</span></div></div>
+  <div class="portal-stat"><span class="portal-stat-icon green"><svg class="ic"><use href="{{ sprite }}#i-check"/></svg></span><div><b>{{ concluidas }}</b><span>Serviços concluídos</span></div></div>
+  <div class="portal-stat"><span class="portal-stat-icon blue"><svg class="ic"><use href="{{ sprite }}#i-cal"/></svg></span><div><b>{{ ultima_manutencao|dmy if ultima_manutencao else '—' }}</b><span>Última manutenção</span></div></div>
+</section>
+
+<div class="portal-home-grid">
+  <section class="portal-card portal-home-services">
+    <div class="portal-card-head"><div><span class="portal-section-kicker">Acompanhe</span><h2>Serviços recentes</h2></div><a href="{{ url_for('portal_servicos') }}">Ver todos</a></div>
+    <div class="portal-service-list">
+      {% for o in oss[:5] %}
+      <a class="portal-service-card" href="{{ url_for('portal_servico_detalhe', oid=o.idOrdemServico) }}">
+        <span class="portal-service-icon"><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg></span>
+        <span class="portal-service-main"><strong>{{ o.numeroOS }}</strong><small>{{ o.modelo|portal_texto or 'Motocicleta' }}{% if o.placa %} · {{ o.placa }}{% endif %}</small></span>
+        <span class="portal-service-side"><b class="portal-status {{ 'success' if o.idStatus in [8,10] else ('danger' if o.idStatus == 9 else 'pending') }}">{{ o.status|portal_status }}</b><small>{{ o.dataAbertura|dmy }}</small></span>
+        <svg class="ic ic-sm portal-action-arrow"><use href="{{ sprite }}#i-chevron-right"/></svg>
+      </a>
+      {% else %}
+      <div class="portal-empty portal-empty-app"><span class="portal-empty-icon"><svg class="ic"><use href="{{ sprite }}#i-wrench"/></svg></span><strong>Nenhum serviço registrado</strong><p>Quando sua moto entrar na oficina, o acompanhamento aparecerá aqui.</p></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="portal-card portal-home-attention">
+    <div class="portal-card-head"><div><span class="portal-section-kicker">Não perca</span><h2>Orçamentos</h2></div><a href="{{ url_for('portal_orcamentos') }}">Ver todos</a></div>
+    <div class="portal-budget-list">
+      {% for o in orcamentos if o.status|upper not in ['APROVADO','REPROVADO','CANCELADO'] %}
+      <a class="portal-budget-item portal-budget-app" href="{{ url_for('portal_orcamento_detalhe', orcamento_id=o.idOrcamento) }}"><span class="portal-budget-icon"><svg class="ic"><use href="{{ sprite }}#i-doc"/></svg></span><span><strong>{{ o.numeroOrcamento }}</strong><small>{{ o.modelo|portal_texto or 'Motocicleta' }} · {{ o.placa or 'Sem placa' }}</small><em>{{ o.valorTotal|brl }} · analisar</em></span><svg class="ic ic-sm portal-action-arrow"><use href="{{ sprite }}#i-chevron-right"/></svg></a>
+      {% else %}
+      <div class="portal-empty portal-empty-app"><span class="portal-empty-icon success"><svg class="ic"><use href="{{ sprite }}#i-check"/></svg></span><strong>Nenhum orçamento pendente</strong><p>A oficina não precisa de nenhuma aprovação agora.</p></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<div class="portal-home-grid portal-home-grid-secondary">
+  <section class="portal-card">
+    <div class="portal-card-head"><div><span class="portal-section-kicker">Garagem</span><h2>Minhas motos</h2></div><a href="{{ url_for('portal_veiculos') }}">Ver todas</a></div>
+    <div class="portal-vehicle-grid portal-vehicle-grid-app">
+      {% for v in veiculos[:3] %}<a class="portal-vehicle" href="{{ url_for('portal_veiculo_detalhe', veiculo_id=v.idVeiculo) }}"><span class="portal-vehicle-icon"><svg class="ic"><use href="{{ sprite }}#i-moto"/></svg></span><span><h3>{{ v.marca|portal_texto or '' }} {{ v.modelo|portal_texto or 'Motocicleta' }}</h3><p><strong>{{ v.placa }}</strong> · {{ v.kmAtual or 0 }} km</p></span><svg class="ic ic-sm portal-action-arrow"><use href="{{ sprite }}#i-chevron-right"/></svg></a>{% else %}<div class="portal-empty">Nenhuma motocicleta cadastrada.</div>{% endfor %}
+    </div>
+  </section>
+  <section class="portal-card">
+    <div class="portal-card-head"><div><span class="portal-section-kicker">Prevenção</span><h2>Próximas manutenções</h2></div><a href="{{ url_for('portal_veiculos') }}">Acompanhar</a></div>
+    <div class="portal-maintenance portal-maintenance-app">{% for m in manutencoes %}<div class="portal-maintenance-item"><span class="maintenance-dot"></span><span><strong>{{ m.manutencao|portal_texto or 'Revisão preventiva' }}</strong><small>{{ m.placa }}{% if m.proximaManutencaoData %} · até {{ m.proximaManutencaoData|dmy }}{% endif %}{% if m.proximaManutencaoKm %} · {{ m.proximaManutencaoKm }} km{% endif %}</small></span></div>{% else %}<div class="portal-empty">Nenhuma manutenção programada.</div>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}

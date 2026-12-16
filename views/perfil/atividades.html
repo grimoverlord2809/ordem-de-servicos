@@ -1,0 +1,107 @@
+{% include "header_vw.html" %}
+{% set sprite = url_for('static', filename='img/icons.svg') %}
+<div class="layout">
+  {% include "sidebar_vw.html" %}
+  <div class="main">
+    {% include "navbar_vw.html" %}
+    {% include "toolbar_vw.html" %}
+    <div class="content pf-wrap">
+
+      <h1 class="pf-title">Minhas atividades</h1>
+      <p class="pf-sub">Histórico de acessos da sua conta <strong>{{ u.nome }}</strong> ({{ u.login }}).</p>
+
+      <div class="panel pf-card">
+        <div class="pf-card-head pf-activity-head">
+          <span class="pf-ico"><svg class="ic"><use href="{{ sprite }}#i-clock"/></svg></span>
+          <div><b>Atividade recente</b><small id="atMeta">Carregando…</small></div>
+          <a class="btn-ghost pf-ver-todas" href="{{ url_for('perfil') }}"><svg class="ic ic-sm"><use href="{{ sprite }}#i-back"/></svg>Voltar ao perfil</a>
+        </div>
+        <div id="atBox" style="overflow-x:auto;">
+          <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        </div>
+        <div id="atPager" class="pf-pager" style="display:none;">
+          <button class="btn-ghost" id="atPrev" type="button">← Anterior</button>
+          <span id="atPage" style="color:#6b7280;font-size:13px;"></span>
+          <button class="btn-ghost" id="atNext" type="button">Próxima →</button>
+        </div>
+      </div>
+
+    </div>
+    {% include "footer_vw.html" %}
+  </div>
+</div>
+
+<style>
+.pf-wrap{max-width:1240px;}
+.pf-title{font-size:26px;font-weight:800;margin:2px 0 2px;}
+.pf-sub{color:#6b7280;font-size:13.5px;margin-bottom:14px;}
+.pf-card{padding:18px 20px !important;}
+.pf-card-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.pf-ico{width:42px;height:42px;border-radius:50%;background:#fde8ea;color:#e11d2e;display:flex;align-items:center;justify-content:center;flex:none;}
+.pf-card-head b{display:block;font-size:15.5px;}
+.pf-card-head small{color:#6b7280;font-size:12.5px;}
+.pf-activity-head .pf-ver-todas{margin-left:auto;text-decoration:none;font-size:13px;}
+.pf-table{width:100%;border-collapse:collapse;font-size:13px;}
+.pf-table thead th{text-align:left;font-size:11px;color:#6b7280;font-weight:700;padding:10px 14px;border-bottom:1px solid #eef1f4;white-space:nowrap;}
+.pf-table tbody td{padding:10px 14px;border-bottom:1px solid #f3f4f6;color:#374151;white-space:nowrap;}
+.pf-table tbody tr:last-child td{border-bottom:none;}
+.pf-ok{color:#15803d;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;}
+.pf-dot{width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block;}
+.pf-pager{display:flex;gap:10px;align-items:center;margin-top:12px;}
+#atBox .skel{border-radius:8px;background:linear-gradient(90deg,#eef1f4 25%,#e2e7ec 50%,#eef1f4 75%);background-size:200% 100%;animation:sh 1.1s infinite;height:44px;margin:8px 0;}
+@keyframes sh{to{background-position:-200% 0;}}
+</style>
+
+<script>
+(function(){
+  var box = document.getElementById('atBox');
+  var pager = document.getElementById('atPager');
+  var meta = document.getElementById('atMeta');
+  var page = 1, perPage = 15, abort = null;
+
+  function esc(s){ return String(s ?? '—').replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); }); }
+
+  async function buscar(pg){
+    page = pg || 1;
+    if(abort) abort.abort();
+    abort = new AbortController();
+    box.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+    pager.style.display = 'none';
+    meta.textContent = 'Carregando…';
+    try{
+      var r = await fetch("{{ url_for('api_perfil_atividades') }}?page=" + page + "&per_page=" + perPage,
+                          {signal: abort.signal, headers: {'Accept': 'application/json'}});
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      var d = await r.json();
+      if(!d.atividades || !d.atividades.length){
+        box.innerHTML = '<p style="color:#6b7280;padding:12px 4px;">Nenhuma atividade registrada.</p>';
+        meta.textContent = '0 atividades';
+        return;
+      }
+      var html = '<table class="pf-table"><thead><tr><th>DATA E HORA</th><th>IP</th><th>AÇÃO</th><th>DESCRIÇÃO</th><th>STATUS</th></tr></thead><tbody>'
+        + d.atividades.map(function(a){
+            return '<tr><td>' + esc(a.data_hora) + '</td><td>' + esc(a.ip) + '</td><td>' + esc(a.acao)
+              + '</td><td>' + esc(a.descricao) + '</td>'
+              + '<td><span class="pf-ok"><span class="pf-dot"></span>' + esc(a.status) + '</span></td></tr>';
+          }).join('') + '</tbody></table>';
+      box.innerHTML = html;
+      meta.textContent = d.total + ' atividades · resposta em ' + (d.ms ?? '?') + ' ms';
+      document.getElementById('atPage').textContent = 'Página ' + d.page + ' de ' + d.pages;
+      document.getElementById('atPrev').disabled = d.page <= 1;
+      document.getElementById('atNext').disabled = d.page >= d.pages;
+      pager.style.display = '';
+      page = d.page;
+      try{ history.replaceState(null, '', "{{ url_for('perfil_atividades') }}?page=" + page); }catch(e){}
+    }catch(e){
+      if(e.name === 'AbortError') return;
+      box.innerHTML = '<p style="color:#b91c1c;padding:12px 4px;">Falha ao carregar. Tente novamente.</p>';
+    }
+  }
+
+  document.getElementById('atPrev').addEventListener('click', function(){ if(page > 1) buscar(page - 1); });
+  document.getElementById('atNext').addEventListener('click', function(){ buscar(page + 1); });
+
+  var m = /[?&]page=(\d+)/.exec(location.search);
+  buscar(m ? parseInt(m[1], 10) : 1);
+})();
+</script>

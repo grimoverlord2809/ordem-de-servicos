@@ -3345,30 +3345,32 @@ def _mask(v, show=4):
 def _telegram_api(token, method, payload=None):
     """Chama a API do Telegram sem registrar token ou mensagem em logs."""
     import json
-    import urllib.parse
     import urllib.request
     import urllib.error
     if not token:
         return False, "Token do Telegram não configurado.", None
     try:
         url = f"https://api.telegram.org/bot{token}/{method}"
-        data = urllib.parse.urlencode(payload or {}).encode("utf-8") if payload else None
-        req = urllib.request.Request(url, data=data, method="POST" if data else "GET")
-        if data:
-            req.add_header("Content-Type", "application/x-www-form-urlencoded")
+        # O corpo JSON declara explicitamente UTF-8. Isso evita que acentos
+        # enviados por formulário sejam convertidos em "?" pelo Telegram.
+        body = (json.dumps(payload or {}, ensure_ascii=False).encode("utf-8")
+                if payload else None)
+        req = urllib.request.Request(url, data=body, method="POST" if body else "GET")
+        if body:
+            req.add_header("Content-Type", "application/json; charset=utf-8")
         with urllib.request.urlopen(req, timeout=10) as r:
-            data = json.loads(r.read().decode())
-        if data.get("ok"):
-            return True, "OK", data.get("result")
-        return False, data.get("description") or "Telegram recusou a solicitação.", data.get("result")
+            response = json.loads(r.read().decode("utf-8"))
+        if response.get("ok"):
+            return True, "OK", response.get("result")
+        return False, response.get("description") or "O Telegram recusou a solicitação.", response.get("result")
     except urllib.error.HTTPError as exc:
         try:
             body = json.loads(exc.read().decode("utf-8"))
-            return False, body.get("description") or "Telegram recusou a solicitação.", None
+            return False, body.get("description") or "O Telegram recusou a solicitação.", None
         except Exception:
-            return False, "Telegram recusou a solicitação.", None
+            return False, "O Telegram recusou a solicitação.", None
     except Exception:
-        return False, "Falha de conexão com o Telegram.", None
+        return False, "Não foi possível conectar ao Telegram.", None
 
 
 def _test_telegram(token, chat_id=None):
@@ -3379,10 +3381,10 @@ def _test_telegram(token, chat_id=None):
     if chat_id:
         sent, send_info, _ = _telegram_api(
             token, "sendMessage", {"chat_id": chat_id,
-                                    "text": "Conect Oficina: teste de envio do Telegram."})
+                                    "text": "Olá! 👋\n\nEsta é uma mensagem de teste do Conect Oficina.\nEstá tudo certo com a comunicação pelo Telegram."})
         if not sent:
-            return False, "Bot encontrado, mas não foi possível enviar para este chat: " + send_info
-        message += " — mensagem de teste enviada"
+            return False, "O bot foi encontrado, mas não foi possível enviar a mensagem para este chat: " + send_info
+        message += " — mensagem de teste enviada com sucesso"
     return True, message
 
 
@@ -3396,10 +3398,10 @@ def _send_telegram_with_markup(text, chat_id=None, reply_markup=None):
     import json
     cfg = get_configs()
     if cfg.get("telegram_ativo") != "1":
-        return False, "Telegram desativado."
+        return False, "As notificações pelo Telegram estão desativadas."
     target = str(chat_id or cfg.get("telegram_chat_id") or "").strip()
     if not target:
-        return False, "Chat do Telegram não configurado."
+        return False, "Ainda não há um chat do Telegram configurado para receber as notificações."
     payload = {
         "chat_id": target,
         "text": text,
@@ -3421,36 +3423,45 @@ def _notify_telegram(text, chat_id=None, reply_markup=None):
 
 
 def _telegram_os_text(ordem, status, observacao=None, evento="Atualização de status"):
-    """Monta uma mensagem padronizada para criação e mudança de status da OS."""
+    """Monta uma mensagem clara e humanizada para a atualização de uma OS."""
     numero = ordem.get("numeroOS") or "-"
-    cliente = ordem.get("cliente") or "-"
+    cliente = (ordem.get("cliente") or "cliente").strip()
+    primeiro_nome = cliente.split()[0] if cliente else "cliente"
     moto = " ".join(filter(None, [ordem.get("modelo"), ordem.get("placa")])) or "-"
     lines = [
         "Conect Oficina",
-        evento,
-        f"OS {numero} — {portal_status_f(status or '-')}",
-        f"Cliente: {cliente}",
-        f"Moto: {moto}",
+        f"Olá, {primeiro_nome}! 👋",
+        "Temos uma atualização sobre o atendimento da sua motocicleta.",
+        "",
+        f"Ordem de serviço: {numero}",
+        f"Motocicleta: {moto}",
+        f"Situação: {portal_status_f(status or '-')}",
     ]
     if observacao:
-        lines.append(f"Observação: {observacao}")
+        lines.extend(["", f"Observação da oficina: {observacao}"])
+    lines.extend(["", "Se precisar de ajuda, fale com a nossa equipe."])
     return "\n".join(lines)
 
 
 def _telegram_budget_text(orcamento, status, os=None, evento="Atualização de orçamento"):
-    """Monta uma mensagem padronizada para mudanças no orçamento."""
+    """Monta uma mensagem clara e humanizada para mudanças no orçamento."""
+    cliente = (orcamento.get("cliente") or "cliente").strip()
+    primeiro_nome = cliente.split()[0] if cliente else "cliente"
     moto = " ".join(filter(None, [orcamento.get("modelo"), orcamento.get("placa")])) or "-"
     lines = [
         "Conect Oficina",
-        evento,
-        f"Orçamento {orcamento.get('numeroOrcamento') or '-'} — {portal_status_f(status or '-')}",
-        f"Cliente: {orcamento.get('cliente') or '-'}",
-        f"Moto: {moto}",
+        f"Olá, {primeiro_nome}! 👋",
+        "Temos uma atualização sobre o orçamento da sua motocicleta.",
+        "",
+        f"Orçamento: {orcamento.get('numeroOrcamento') or '-'}",
+        f"Motocicleta: {moto}",
+        f"Situação: {portal_status_f(status or '-')}",
     ]
     if os:
         lines.append(
-            f"OS {os.get('numeroOS') or '-'} — "
+            f"Ordem de serviço: {os.get('numeroOS') or '-'} — "
             f"{portal_status_f(os.get('status') or '-')}")
+    lines.extend(["", "Acesse o Portal Minha Moto para consultar os detalhes."])
     return "\n".join(lines)
 
 
@@ -3463,20 +3474,19 @@ def _telegram_cliente_boas_vindas(nome, cpf_cnpj=None):
     veiculos = url_for("portal_veiculos", _external=True)
     texto = "\n".join([
         "Conect Oficina",
-        "Bem-vindo(a) à nossa empresa, " + primeiro_nome + "!",
+        f"Olá, {primeiro_nome}! Seja bem-vindo(a)! 👋",
         "",
         "Seu cadastro foi realizado com sucesso.",
-        "No Portal Minha Moto você pode:",
-        "• consultar suas ordens de serviço e o status de cada atendimento;",
-        "• acompanhar orçamentos e aprovações;",
-        "• consultar o histórico de manutenções;",
-        "• visualizar suas motocicletas cadastradas.",
+        "No Portal Minha Moto, você pode:",
+        "- acompanhar seus atendimentos e orçamentos;",
+        "- consultar o histórico de manutenções;",
+        "- visualizar suas motocicletas cadastradas.",
         "",
-        "Para entrar, use seu CPF/CNPJ cadastrado:",
+        "Para acessar, use o CPF/CNPJ cadastrado:",
         portal,
     ])
     if cpf_cnpj:
-        texto += f"\nCPF/CNPJ cadastrado: {cpf_cnpj}"
+        texto += f"\n\nCPF/CNPJ cadastrado: {cpf_cnpj}"
     botoes = {
         "inline_keyboard": [
             [{"text": "Acessar Portal Minha Moto", "url": portal}],
@@ -3662,8 +3672,12 @@ def _agenda_manutencao_atualizar(cur, id_veiculo, gerar_notificacao=False):
                      f"Manutenção preventiva - {veiculo.get('placa')}", mensagem))
                 _notify_telegram(
                     "Conect Oficina\n"
-                    f"Aviso de manutenção preventiva\nCliente: {veiculo.get('cliente') or '-'}\n"
-                    f"Moto: {moto or '-'} ({veiculo.get('placa') or '-'})\n{mensagem}"
+                    f"Olá, {(veiculo.get('cliente') or 'cliente').split()[0]}! 👋\n\n"
+                    "Está chegando o momento de cuidar novamente da sua motocicleta.\n\n"
+                    f"Motocicleta: {moto or '-'}\n"
+                    f"Placa: {veiculo.get('placa') or '-'}\n"
+                    f"Próximo cuidado: {descricao}.\n\n"
+                    "Entre em contato com a oficina para agendar sua revisão."
                 )
                 cur.execute(
                     "UPDATE tb_agenda_manutencao SET notificado=1, dataNotificacao=NOW()"
